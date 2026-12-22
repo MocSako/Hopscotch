@@ -1,0 +1,8 @@
+[package]
+name = "vectorforge"
+description = "Nearest neighbor search with an HNSW index built from scratch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
