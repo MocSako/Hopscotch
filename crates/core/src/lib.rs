@@ -2,6 +2,7 @@
 
 mod distance;
 mod error;
+mod topk;
 pub mod vecs;
 
 pub use distance::l2_squared;
