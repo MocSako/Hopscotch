@@ -18,6 +18,7 @@
 mod brute_force;
 mod distance;
 mod error;
+mod hnsw;
 mod index;
 mod topk;
 pub mod vecs;
