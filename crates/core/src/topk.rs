@@ -65,6 +65,11 @@ impl TopK {
         }
     }
 
+    /// Whether `k` neighbors are kept and all are nearer than `distance`.
+    pub fn is_full_and_closer_than(&self, distance: f32) -> bool {
+        self.heap.len() >= self.k && self.heap.peek().is_some_and(|n| n.distance < distance)
+    }
+
     /// The kept neighbors, nearest first.
     pub fn into_sorted_vec(self) -> Vec<Neighbor> {
         self.heap.into_sorted_vec()
@@ -122,5 +127,21 @@ mod tests {
             distance: 1.0,
             id: 2
         }));
+    }
+
+    #[test]
+    fn is_full_and_closer_than_needs_k_strictly_nearer_neighbors() {
+        let mut top = TopK::new(2);
+        top.push(Neighbor {
+            distance: 1.0,
+            id: 0,
+        });
+        assert!(!top.is_full_and_closer_than(5.0));
+        top.push(Neighbor {
+            distance: 2.0,
+            id: 1,
+        });
+        assert!(top.is_full_and_closer_than(5.0));
+        assert!(!top.is_full_and_closer_than(2.0));
     }
 }
