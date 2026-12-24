@@ -1,8 +1,19 @@
 mod common;
 
-use common::{build, recall, uniform_vectors};
+use common::{build, recall};
 use proptest::prelude::*;
+use rand_chacha::ChaCha12Rng;
+use rand_chacha::rand_core::{Rng, SeedableRng};
 use vectorforge::{Hnsw, Index, Metric, Params};
+
+/// `n` vectors with every value uniform in [0, 1).
+fn uniform_vectors(n: usize, dim: usize, seed: u64) -> Vec<Vec<f32>> {
+    let mut rng = ChaCha12Rng::seed_from_u64(seed);
+    let mut value = || (rng.next_u32() >> 8) as f32 / (1 << 24) as f32;
+    (0..n)
+        .map(|_| (0..dim).map(|_| value()).collect())
+        .collect()
+}
 
 #[test]
 fn graph_stays_valid_and_connected_after_every_insert() {
