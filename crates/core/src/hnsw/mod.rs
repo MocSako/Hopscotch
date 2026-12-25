@@ -108,14 +108,13 @@ impl Hnsw {
             let mut neighbors = vec![Vec::new(); top + 1];
             for layer in (0..=top).rev() {
                 nearest = self.search_layer(vector, &nearest, ef, layer, scratch);
-                let closest = nearest.iter().take(self.params.m);
-                neighbors[layer] = closest.map(|n| n.id).collect();
+                neighbors[layer] = self.select_neighbors(&nearest, self.params.m);
             }
             neighbors
         })
     }
 
-    /// Links `from` to `to`, dropping the farthest link if `from` is full.
+    /// Links `from` to `to`, choosing its links again if `from` is full.
     fn add_link(&mut self, from: u32, to: u32, layer: usize) {
         let max_links = self.max_links(layer);
         let links = &self.links[from as usize][layer];
@@ -124,13 +123,21 @@ impl Hnsw {
             return;
         }
         let vector = self.vector(from);
-        let mut closest = TopK::new(max_links);
-        for &id in links.iter().chain([&to]) {
-            let distance = l2_squared(vector, self.vector(id));
-            closest.push(Neighbor { distance, id });
-        }
-        let closest = closest.into_sorted_vec();
-        self.links[from as usize][layer] = closest.iter().map(|n| n.id).collect();
+        let mut candidates: Vec<Neighbor> = links
+            .iter()
+            .chain([&to])
+            .map(|&id| Neighbor {
+                distance: l2_squared(vector, self.vector(id)),
+                id,
+            })
+            .collect();
+        candidates.sort_unstable();
+        self.links[from as usize][layer] = self.select_neighbors(&candidates, max_links);
+    }
+
+    /// Picks up to `max` links for a node from candidates sorted nearest first.
+    fn select_neighbors(&self, candidates: &[Neighbor], max: usize) -> Vec<u32> {
+        candidates.iter().take(max).map(|n| n.id).collect()
     }
 
     /// Walks greedily from the entry point down to just above `layer`, and
