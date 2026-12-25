@@ -1,7 +1,10 @@
-//! Checks against SIFT1M, which is too large for git.
+//! Checks against SIFT1M.
 //!
-//! Download it from <http://corpus-texmex.irisa.fr>, put `sift_base.fvecs`,
-//! `sift_query.fvecs` and `sift_groundtruth.ivecs` in `data/sift`, then run
+//! The first 10,000 base vectors and 1,000 queries are in `tests/data`, one
+//! byte per value, so that recall is checked on every push. The whole set is
+//! too large for git. To run the full check, download it from
+//! <http://corpus-texmex.irisa.fr>, put `sift_base.fvecs`, `sift_query.fvecs`
+//! and `sift_groundtruth.ivecs` in `data/sift`, then run
 //! `cargo test --release --test sift -- --ignored --nocapture`.
 
 mod common;
@@ -12,6 +15,16 @@ use std::thread;
 use common::{build, recall};
 use vectorforge::vecs::{open_fvecs, open_ivecs};
 use vectorforge::{BruteForce, Index, Metric, Params, l2_squared};
+
+const BASE_10K: &[u8] = include_bytes!("data/sift10k_base.u8");
+const QUERIES_1K: &[u8] = include_bytes!("data/sift10k_query.u8");
+
+fn subset(bytes: &[u8]) -> Vec<Vec<f32>> {
+    let vectors = bytes.chunks_exact(128);
+    vectors
+        .map(|v| v.iter().map(|&x| f32::from(x)).collect())
+        .collect()
+}
 
 fn path(file: &str) -> PathBuf {
     let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/sift");
@@ -64,16 +77,21 @@ fn brute_force_distances_match_the_ground_truth() {
 }
 
 #[test]
-#[ignore = "needs SIFT1M in data/sift"]
-fn recall_at_10_on_the_10k_subset_is_at_least_90_percent_at_ef_20() {
-    let base = read_fvecs("sift_base.fvecs", 10_000);
-    let queries = read_fvecs("sift_query.fvecs", 1_000);
-    let (index, exact) = build(&base, Params::default());
-    println!("unreachable: {}", index.unreachable_count());
-
-    let recall_at = |ef| recall(&index, &exact, &queries, 10, ef);
+fn recall_at_10_on_the_10k_subset_does_not_regress() {
+    let (index, exact) = build(&subset(BASE_10K), Params::default());
+    let queries = subset(QUERIES_1K);
+    let mut previous = 0.0;
     for ef in [10, 20, 40, 80, 160, 320, 640] {
-        println!("ef {ef}: recall@10 {:.4}", recall_at(ef));
+        let recall = recall(&index, &exact, &queries, 10, ef);
+        println!("ef {ef}: recall@10 {recall:.4}");
+        // More candidates can lose a little by chance, but not much.
+        assert!(recall >= previous - 0.01, "ef {ef}: {previous} to {recall}");
+        if ef == 20 {
+            // 0.9746 when neighbor selection was added.
+            assert!(recall >= 0.965, "recall {recall} at ef 20");
+        }
+        previous = recall;
     }
-    assert!(recall_at(20) >= 0.90);
+    // At most 0.1% of the nodes.
+    assert!(index.unreachable_count() <= 10);
 }
