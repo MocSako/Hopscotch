@@ -136,8 +136,35 @@ impl Hnsw {
     }
 
     /// Picks up to `max` links for a node from candidates sorted nearest first.
+    ///
+    /// A candidate is kept if it is closer to the node than to every candidate
+    /// already kept. The skipped ones sit behind a kept link that leads towards
+    /// them, so the links spread out in different directions instead of all
+    /// pointing into the nearest cluster.
+    ///
+    /// Slots left over go to the nearest skipped candidates. Without them, a
+    /// group of identical vectors keeps one link between them and the rest
+    /// become unreachable.
     fn select_neighbors(&self, candidates: &[Neighbor], max: usize) -> Vec<u32> {
-        candidates.iter().take(max).map(|n| n.id).collect()
+        let mut kept: Vec<u32> = Vec::with_capacity(max);
+        let mut skipped = Vec::new();
+        for candidate in candidates {
+            if kept.len() == max {
+                break;
+            }
+            let vector = self.vector(candidate.id);
+            let diverse = kept
+                .iter()
+                .all(|&id| candidate.distance < l2_squared(vector, self.vector(id)));
+            if diverse {
+                kept.push(candidate.id);
+            } else {
+                skipped.push(candidate.id);
+            }
+        }
+        let free = max - kept.len();
+        kept.extend(skipped.into_iter().take(free));
+        kept
     }
 
     /// Walks greedily from the entry point down to just above `layer`, and
@@ -328,6 +355,24 @@ mod tests {
             index.search(&[f32::INFINITY, 0.0], 1, 10),
             Err(Error::NonFinite)
         ));
+    }
+
+    #[test]
+    fn neighbors_are_picked_in_different_directions() {
+        // Seen from the origin, node 1 hides behind node 0 and node 2 does not.
+        let index = index(Metric::L2, &[[1.0, 0.0], [1.5, 0.0], [0.0, 2.0]]);
+        let candidates = [(1.0, 0), (2.25, 1), (4.0, 2)];
+        let candidates = candidates.map(|(distance, id)| Neighbor { distance, id });
+        assert_eq!(index.select_neighbors(&candidates, 2), [0, 2]);
+        assert_eq!(index.select_neighbors(&candidates, 1), [0]);
+    }
+
+    #[test]
+    fn free_slots_go_to_skipped_neighbors() {
+        let index = index(Metric::L2, &[[1.0, 0.0], [1.5, 0.0], [0.0, 2.0]]);
+        let candidates = [(1.0, 0), (2.25, 1), (4.0, 2)];
+        let candidates = candidates.map(|(distance, id)| Neighbor { distance, id });
+        assert_eq!(index.select_neighbors(&candidates, 3), [0, 2, 1]);
     }
 
     #[test]

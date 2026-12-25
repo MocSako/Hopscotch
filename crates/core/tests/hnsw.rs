@@ -27,6 +27,18 @@ fn graph_stays_valid_and_connected_after_every_insert() {
 }
 
 #[test]
+fn repeated_vectors_stay_reachable() {
+    let mut index = Hnsw::new(16, Params::default()).unwrap();
+    for vector in uniform_vectors(1_000, 16, 5) {
+        for _ in 0..3 {
+            index.insert(&vector).unwrap();
+        }
+    }
+    assert_eq!(index.check_invariants(), Ok(()));
+    assert_eq!(index.unreachable_count(), 0);
+}
+
+#[test]
 fn every_vector_finds_itself() {
     let vectors = uniform_vectors(1_000, 16, 2);
     let (index, _) = build(&vectors, Params::default());
