@@ -12,6 +12,13 @@ pub enum Metric {
 }
 
 impl Metric {
+    /// The distance between two vectors, as a search would report it.
+    pub fn distance(self, a: &[f32], b: &[f32]) -> Result<f32, Error> {
+        let a = self.prepare(a, a.len())?;
+        let b = self.prepare(b, a.len())?;
+        Ok(self.rescale(l2_squared(&a, &b)))
+    }
+
     /// Checks a vector and puts it in the form the index stores and compares.
     ///
     /// Cosine vectors are scaled to unit length. Squared L2 between unit
@@ -83,9 +90,7 @@ mod tests {
     use super::*;
 
     fn cosine(a: &[f32], b: &[f32]) -> f32 {
-        let a = Metric::Cosine.prepare(a, a.len()).unwrap();
-        let b = Metric::Cosine.prepare(b, b.len()).unwrap();
-        Metric::Cosine.rescale(l2_squared(&a, &b))
+        Metric::Cosine.distance(a, b).unwrap()
     }
 
     #[test]
@@ -125,6 +130,12 @@ mod tests {
     fn cosine_handles_values_whose_squares_overflow_or_vanish() {
         assert!(cosine(&[f32::MAX, 0.0], &[1.0, 0.0]).abs() < 1e-6);
         assert!(cosine(&[1e-30, 0.0], &[1.0, 0.0]).abs() < 1e-6);
+    }
+
+    #[test]
+    fn distance_rejects_vectors_of_different_lengths() {
+        let result = Metric::L2.distance(&[1.0, 2.0], &[1.0]);
+        assert!(matches!(result, Err(Error::Dimension { .. })));
     }
 
     #[test]
