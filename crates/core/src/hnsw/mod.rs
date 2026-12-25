@@ -108,14 +108,13 @@ impl Hnsw {
             let mut neighbors = vec![Vec::new(); top + 1];
             for layer in (0..=top).rev() {
                 nearest = self.search_layer(vector, &nearest, ef, layer, scratch);
-                let closest = nearest.iter().take(self.params.m);
-                neighbors[layer] = closest.map(|n| n.id).collect();
+                neighbors[layer] = self.select_neighbors(&nearest, self.params.m);
             }
             neighbors
         })
     }
 
-    /// Links `from` to `to`, dropping the farthest link if `from` is full.
+    /// Links `from` to `to`, choosing its links again if `from` is full.
     fn add_link(&mut self, from: u32, to: u32, layer: usize) {
         let max_links = self.max_links(layer);
         let links = &self.links[from as usize][layer];
@@ -124,13 +123,48 @@ impl Hnsw {
             return;
         }
         let vector = self.vector(from);
-        let mut closest = TopK::new(max_links);
-        for &id in links.iter().chain([&to]) {
-            let distance = l2_squared(vector, self.vector(id));
-            closest.push(Neighbor { distance, id });
+        let mut candidates: Vec<Neighbor> = links
+            .iter()
+            .chain([&to])
+            .map(|&id| Neighbor {
+                distance: l2_squared(vector, self.vector(id)),
+                id,
+            })
+            .collect();
+        candidates.sort_unstable();
+        self.links[from as usize][layer] = self.select_neighbors(&candidates, max_links);
+    }
+
+    /// Picks up to `max` links for a node from candidates sorted nearest first.
+    ///
+    /// A candidate is kept if it is closer to the node than to every candidate
+    /// already kept. The skipped ones sit behind a kept link that leads towards
+    /// them, so the links spread out in different directions instead of all
+    /// pointing into the nearest cluster.
+    ///
+    /// Slots left over go to the nearest skipped candidates. Without them, a
+    /// group of identical vectors keeps one link between them and the rest
+    /// become unreachable.
+    fn select_neighbors(&self, candidates: &[Neighbor], max: usize) -> Vec<u32> {
+        let mut kept: Vec<u32> = Vec::with_capacity(max);
+        let mut skipped = Vec::new();
+        for candidate in candidates {
+            if kept.len() == max {
+                break;
+            }
+            let vector = self.vector(candidate.id);
+            let diverse = kept
+                .iter()
+                .all(|&id| candidate.distance < l2_squared(vector, self.vector(id)));
+            if diverse {
+                kept.push(candidate.id);
+            } else {
+                skipped.push(candidate.id);
+            }
         }
-        let closest = closest.into_sorted_vec();
-        self.links[from as usize][layer] = closest.iter().map(|n| n.id).collect();
+        let free = max - kept.len();
+        kept.extend(skipped.into_iter().take(free));
+        kept
     }
 
     /// Walks greedily from the entry point down to just above `layer`, and
@@ -321,6 +355,24 @@ mod tests {
             index.search(&[f32::INFINITY, 0.0], 1, 10),
             Err(Error::NonFinite)
         ));
+    }
+
+    #[test]
+    fn neighbors_are_picked_in_different_directions() {
+        // Seen from the origin, node 1 hides behind node 0 and node 2 does not.
+        let index = index(Metric::L2, &[[1.0, 0.0], [1.5, 0.0], [0.0, 2.0]]);
+        let candidates = [(1.0, 0), (2.25, 1), (4.0, 2)];
+        let candidates = candidates.map(|(distance, id)| Neighbor { distance, id });
+        assert_eq!(index.select_neighbors(&candidates, 2), [0, 2]);
+        assert_eq!(index.select_neighbors(&candidates, 1), [0]);
+    }
+
+    #[test]
+    fn free_slots_go_to_skipped_neighbors() {
+        let index = index(Metric::L2, &[[1.0, 0.0], [1.5, 0.0], [0.0, 2.0]]);
+        let candidates = [(1.0, 0), (2.25, 1), (4.0, 2)];
+        let candidates = candidates.map(|(distance, id)| Neighbor { distance, id });
+        assert_eq!(index.select_neighbors(&candidates, 3), [0, 2, 1]);
     }
 
     #[test]
