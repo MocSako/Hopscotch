@@ -1,5 +1,7 @@
 mod common;
 
+use std::thread;
+
 use common::{build, recall};
 use proptest::prelude::*;
 use rand_chacha::ChaCha12Rng;
@@ -54,6 +56,24 @@ fn recall_at_10_on_10k_uniform_vectors_is_at_least_95_percent_at_ef_320() {
     let (index, exact) = build(&vectors, Params::default());
     let recall = recall(&index, &exact, &queries, 10, 320);
     assert!(recall >= 0.95, "recall {recall}");
+}
+
+#[test]
+fn threads_sharing_an_index_get_the_same_answers() {
+    let vectors = uniform_vectors(2_000, 16, 6);
+    let queries = uniform_vectors(200, 16, 7);
+    let (index, _) = build(&vectors, Params::default());
+    let search_all = || -> Vec<_> {
+        let hits = queries.iter().map(|q| index.search(q, 10, 50).unwrap());
+        hits.collect()
+    };
+    let expected = search_all();
+    thread::scope(|scope| {
+        let threads: Vec<_> = (0..8).map(|_| scope.spawn(search_all)).collect();
+        for thread in threads {
+            assert_eq!(thread.join().unwrap(), expected);
+        }
+    });
 }
 
 proptest! {
