@@ -23,6 +23,19 @@ pub struct Args {
 }
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
+    match print_hits(args) {
+        // The reader has seen enough, as in `vf search ... | head`.
+        Err(error) if is_broken_pipe(&error) => Ok(()),
+        result => result,
+    }
+}
+
+fn is_broken_pipe(error: &anyhow::Error) -> bool {
+    let error = error.downcast_ref::<io::Error>();
+    error.is_some_and(|error| error.kind() == io::ErrorKind::BrokenPipe)
+}
+
+fn print_hits(args: &Args) -> anyhow::Result<()> {
     let index =
         Hnsw::load(&args.index).with_context(|| format!("loading {}", args.index.display()))?;
     let reading = || format!("reading {}", args.query.display());
