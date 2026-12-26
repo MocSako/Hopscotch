@@ -1,0 +1,18 @@
+{
+  "vectors": 1000000,
+  "dim": 128,
+  "metric": "l2",
+  "m": 16,
+  "ef_construction": 200,
+  "seed": 42,
+  "build_seconds": 843.420791469,
+  "resident_bytes": 729260032,
+  "vector_bytes": 512000000,
+  "link_bytes": 179222840,
+  "unreachable": 0,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "ram_bytes": 16868503552,
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  }
+}
