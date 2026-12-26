@@ -1,6 +1,8 @@
 mod bench;
 mod build;
+mod chart;
 mod machine;
+mod report;
 mod search;
 
 use clap::{Parser, Subcommand};
@@ -18,6 +20,7 @@ enum Command {
     Build(build::Args),
     Search(search::Args),
     Bench(bench::Args),
+    Report(report::Args),
 }
 
 fn main() -> anyhow::Result<()> {
@@ -25,5 +28,6 @@ fn main() -> anyhow::Result<()> {
         Command::Build(args) => build::run(&args),
         Command::Search(args) => search::run(&args),
         Command::Bench(args) => bench::run(&args),
+        Command::Report(args) => report::run(&args),
     }
 }
