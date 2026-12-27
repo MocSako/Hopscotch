@@ -1,4 +1,18 @@
+// Each test file is its own crate and uses only some of these.
+#![allow(dead_code)]
+
+use rand_chacha::ChaCha12Rng;
+use rand_chacha::rand_core::{Rng, SeedableRng};
 use vectorforge::{BruteForce, Hnsw, Index, Params};
+
+/// `n` vectors with every value uniform in [0, 1).
+pub fn uniform_vectors(n: usize, dim: usize, seed: u64) -> Vec<Vec<f32>> {
+    let mut rng = ChaCha12Rng::seed_from_u64(seed);
+    let mut value = || (rng.next_u32() >> 8) as f32 / (1 << 24) as f32;
+    (0..n)
+        .map(|_| (0..dim).map(|_| value()).collect())
+        .collect()
+}
 
 pub fn build(vectors: &[Vec<f32>], params: Params) -> (Hnsw, BruteForce) {
     let dim = vectors[0].len();
