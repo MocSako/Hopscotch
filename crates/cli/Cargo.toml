@@ -1,0 +1,18 @@
+[package]
+name = "vectorforge-cli"
+description = "Builds, searches and benchmarks VectorForge indexes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "vf"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+vectorforge = { path = "../core" }

@@ -96,6 +96,26 @@ impl Hnsw {
         Ok(id)
     }
 
+    pub fn params(&self) -> Params {
+        self.params
+    }
+
+    /// Bytes of memory that hold the vectors.
+    pub fn vector_bytes(&self) -> usize {
+        size_of_val(self.vectors.as_slice())
+    }
+
+    /// Bytes of memory that hold the links, with the list headers and any
+    /// spare capacity.
+    pub fn link_bytes(&self) -> usize {
+        let headers = size_of_val(self.links.as_slice());
+        let layers = self.links.iter().map(|layers| {
+            let ids: usize = layers.iter().map(|links| links.capacity()).sum();
+            layers.capacity() * size_of::<Vec<u32>>() + ids * size_of::<u32>()
+        });
+        headers + layers.sum::<usize>()
+    }
+
     /// Chooses the links of a new node on each layer it shares with the graph,
     /// from layer 0 up.
     fn find_neighbors(&self, vector: &[f32], level: usize) -> Vec<Vec<u32>> {
@@ -356,6 +376,15 @@ mod tests {
             index.search(&[f32::INFINITY, 0.0], 1, 10),
             Err(Error::NonFinite)
         ));
+    }
+
+    #[test]
+    fn reports_the_size_of_vectors_and_links() {
+        let mut index = index(Metric::L2, &[[0.0, 0.0], [1.0, 0.0]]);
+        assert_eq!(index.vector_bytes(), 2 * 2 * 4);
+        index.links = vec![vec![vec![1]], vec![vec![0]]];
+        // Two list headers of 24 bytes and one 4-byte id per node.
+        assert_eq!(index.link_bytes(), 2 * (24 + 24 + 4));
     }
 
     #[test]
