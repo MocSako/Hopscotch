@@ -12,11 +12,18 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
-clap = { version = "4", features = ["derive"] }
+axum = "0.8"
+clap = { version = "4", features = ["derive", "env"] }
 fastembed = { version = "8.1", default-features = false, features = [
     "fancy-regex",
     "hf-hub-rustls-tls",
     "ort-download-binaries-rustls-tls",
 ] }
 rand_chacha = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
 vectorforge = { path = "../core" }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
