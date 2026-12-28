@@ -538,6 +538,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "vectorforge-demo"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "rand_chacha 0.10.1",
+]
+
+[[package]]
 name = "wait-timeout"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
