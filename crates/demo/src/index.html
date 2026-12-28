@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectorForge: search by meaning</title>
+<meta name="description" content="Search 100,000 sentences by meaning, with a vector index written from scratch in Rust.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfaf7, #171614);
+    --card: light-dark(#ffffff, #211f1c);
+    --ink: light-dark(#23201b, #ece8e0);
+    --soft: light-dark(#6c665b, #a49d90);
+    --line: light-dark(#e3dfd5, #37342f);
+    --accent: light-dark(#a8431f, #ee8d63);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  main { max-width: 42rem; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
+  h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .5rem; text-wrap: balance; }
+  p { margin: 0; }
+  .intro { color: var(--soft); margin-bottom: 1.75rem; }
+  form { display: flex; gap: .5rem; }
+  input, button { font: inherit; color: inherit; }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: .7rem .9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+  }
+  button { cursor: pointer; }
+  form button {
+    padding: .7rem 1.1rem;
+    border: 0;
+    border-radius: .5rem;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .examples { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 2rem; }
+  .examples button {
+    padding: .3rem .7rem;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    color: var(--soft);
+    font-size: .875rem;
+    text-align: left;
+  }
+  .examples button:hover { color: var(--ink); border-color: var(--soft); }
+  #status { min-height: 1.5rem; color: var(--soft); font-size: .875rem; }
+  ol { list-style: none; margin: .5rem 0 0; padding: 0; }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding: .7rem 0;
+    border-top: 1px solid var(--line);
+  }
+  li a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+  li a:hover { text-decoration: underline; }
+  li span { color: var(--soft); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  footer { margin-top: 2.5rem; color: var(--soft); font-size: .875rem; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Search 100,000 sentences by meaning</h1>
+  <p class="intro">Describe an idea in your own words. The results don't need to share any of them.</p>
+  <form role="search">
+    <input id="q" name="q" type="search" maxlength="200" required autofocus autocomplete="off"
+      aria-label="Search" placeholder="Describe an idea">
+    <button>Search</button>
+  </form>
+  <div class="examples" aria-label="Examples">
+    <button type="button">how to stop worrying about the future</button>
+    <button type="button">being nervous before a speech</button>
+    <button type="button">the smell of fresh bread in the morning</button>
+    <button type="button">getting lost abroad</button>
+  </div>
+  <p id="status" role="status"></p>
+  <ol id="hits"></ol>
+  <footer>
+    <p>The number beside each sentence is its cosine similarity to your search.
+      The index is an HNSW graph <a href="https://github.com/MocSako/Hopscotch">written from scratch in Rust</a>.
+      Sentences come from <a href="https://tatoeba.org">Tatoeba</a>
+      (<a href="https://creativecommons.org/licenses/by/2.0/fr/deed.en">CC BY 2.0 FR</a>). Each one links to its page and author.</p>
+  </footer>
+</main>
+<script>
+  const input = document.querySelector("#q");
+  const status = document.querySelector("#status");
+  const hits = document.querySelector("#hits");
+  let latest = 0;
+
+  async function search(query) {
+    const request = ++latest;
+    status.textContent = "Searching…";
+    // The host stops the server when nobody is using it.
+    const slow = setTimeout(() => {
+      if (request === latest) status.textContent = "Waking the server up. The first search takes a few seconds…";
+    }, 1500);
+    try {
+      const response = await fetch("/api/search?" + new URLSearchParams({ q: query }));
+      const body = await response.json();
+      if (request !== latest) return;
+      if (!response.ok) throw new Error(body.error);
+      show(body);
+    } catch (error) {
+      if (request !== latest) return;
+      hits.replaceChildren();
+      const known = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError);
+      status.textContent = known ? error.message : "The server can't be reached. Please try again.";
+    } finally {
+      clearTimeout(slow);
+    }
+  }
+
+  function show(body) {
+    status.textContent =
+      `Searched 100,000 sentences in ${body.search_ms.toFixed(2)} ms, after ${body.embed_ms.toFixed(0)} ms to read your query`;
+    hits.replaceChildren(...body.hits.map(hit => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "https://tatoeba.org/en/sentences/show/" + hit.tatoeba_id;
+      link.textContent = hit.text;
+      const similarity = document.createElement("span");
+      similarity.textContent = hit.similarity.toFixed(2);
+      item.append(link, similarity);
+      return item;
+    }));
+  }
+
+  // The address holds the search, so results can be shared and Back works.
+  function go(query) {
+    history.pushState(null, "", "?" + new URLSearchParams({ q: query }));
+    open();
+  }
+
+  function open() {
+    const query = new URLSearchParams(location.search).get("q") ?? "";
+    input.value = query;
+    if (query.trim()) {
+      search(query);
+    } else {
+      latest++;
+      status.textContent = "";
+      hits.replaceChildren();
+    }
+  }
+
+  document.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (input.value.trim()) go(input.value.trim());
+  });
+  document.querySelector(".examples").addEventListener("click", event => {
+    if (event.target.matches("button")) go(event.target.textContent.trim());
+  });
+  addEventListener("popstate", open);
+  open();
+</script>
+</body>
+</html>
