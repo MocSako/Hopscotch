@@ -16,9 +16,9 @@ use crate::embed::{Embed, MiniLm};
 use crate::sentences::{self, Sentence};
 
 const PAGE: &str = include_str!("index.html");
-const RESULTS: usize = 10;
+pub const RESULTS: usize = 10;
 /// Candidates kept per search. The benchmark reaches 98% recall at 80.
-pub const EF: usize = 100;
+const EF: usize = 100;
 const MAX_QUERY_CHARS: usize = 200;
 
 /// Serve the search page.
@@ -84,6 +84,10 @@ impl Demo {
         let index = Hnsw::load(index).with_context(|| format!("loading {}", index.display()))?;
         let model = MiniLm::load(model).context("loading the embedding model")?;
         Demo::new(index, sentences, Box::new(model))
+    }
+
+    pub fn contains(&self, tatoeba_id: u32) -> bool {
+        self.sentences.iter().any(|s| s.tatoeba_id == tatoeba_id)
     }
 
     pub fn search(&self, query: &str, k: usize) -> anyhow::Result<Results> {
@@ -180,7 +184,7 @@ impl IntoResponse for Failure {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::Request;
     use serde_json::Value;
@@ -190,7 +194,8 @@ mod tests {
     use crate::build;
     use crate::embed::Letters;
 
-    fn demo() -> Demo {
+    /// Three sentences, with ids 100 to 102.
+    pub fn demo() -> Demo {
         let sentences: Vec<Sentence> = ["dormitory", "astronomer", "the eyes"]
             .iter()
             .zip(100..)
