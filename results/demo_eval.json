@@ -1,0 +1,259 @@
+{
+  "queries": 50,
+  "answered_in_top_1": 11,
+  "answered_in_top_3": 19,
+  "answered_in_top_10": 28,
+  "share_in_top_3": 0.38,
+  "results": [
+    {
+      "query": "an accident took his ability to stand up, but it might come back",
+      "rank": 9,
+      "best_result": "He struggled to stand up."
+    },
+    {
+      "query": "buying drugs at the pharmacy without seeing a doctor",
+      "rank": 2,
+      "best_result": "You can only buy the medicine with a prescription."
+    },
+    {
+      "query": "ice patterns on the glass in winter",
+      "rank": null,
+      "best_result": "In winter, the roads are covered with ice."
+    },
+    {
+      "query": "identical siblings nobody can tell apart",
+      "rank": 1,
+      "best_result": "The twins look so much alike that it's difficult to tell them apart."
+    },
+    {
+      "query": "the office machine needs more ink",
+      "rank": 2,
+      "best_result": "I was using the printer when it ran out of ink."
+    },
+    {
+      "query": "drink it before it cools down",
+      "rank": 7,
+      "best_result": "You should boil this water before you drink it."
+    },
+    {
+      "query": "a pet was killed by a vehicle",
+      "rank": 1,
+      "best_result": "The dog was run over by a car."
+    },
+    {
+      "query": "riding without head protection is asking for trouble",
+      "rank": 1,
+      "best_result": "You can get fined for riding a motorcycle without a helmet."
+    },
+    {
+      "query": "prices go up faster than wages",
+      "rank": null,
+      "best_result": "The prices are going up higher and higher."
+    },
+    {
+      "query": "a student dozed while I was teaching",
+      "rank": null,
+      "best_result": "This is the first time I've ever dozed off in the classroom."
+    },
+    {
+      "query": "my daughter's little boy is taller than me now",
+      "rank": 6,
+      "best_result": "She's now taller than her mother."
+    },
+    {
+      "query": "bad weather stopped the match",
+      "rank": 1,
+      "best_result": "The match was cancelled due to rain."
+    },
+    {
+      "query": "the journal rejected my manuscript",
+      "rank": 2,
+      "best_result": "They declined to publish my book."
+    },
+    {
+      "query": "watching a silent movie star",
+      "rank": null,
+      "best_result": "How about we go watch a movie?"
+    },
+    {
+      "query": "he crossed every ocean by boat",
+      "rank": 4,
+      "best_result": "He began his circumnavigation of the world in a sailing boat."
+    },
+    {
+      "query": "music that makes me cry",
+      "rank": 3,
+      "best_result": "What's the saddest song in the world?"
+    },
+    {
+      "query": "people who sell things for us did not stop to sleep",
+      "rank": null,
+      "best_result": "They said that they didn't want to sleep."
+    },
+    {
+      "query": "lock up your jewelry",
+      "rank": null,
+      "best_result": "I am wearing my silver jewelry."
+    },
+    {
+      "query": "nobody can read what you write by hand",
+      "rank": 1,
+      "best_result": "Your handwriting is hard to read."
+    },
+    {
+      "query": "how to consume fewer calories at dinner",
+      "rank": 1,
+      "best_result": "They say that eating more slowly is one way to eat less."
+    },
+    {
+      "query": "I got soaked walking back from class",
+      "rank": null,
+      "best_result": "I got soaked by the rain on the way home."
+    },
+    {
+      "query": "you betrayed me with someone close to me",
+      "rank": null,
+      "best_result": "You betrayed me and then you escaped."
+    },
+    {
+      "query": "Wall Street had a bad day",
+      "rank": null,
+      "best_result": "I had a really bad day."
+    },
+    {
+      "query": "humans can't survive on sweets alone",
+      "rank": 2,
+      "best_result": "I don't allow myself to have sweets."
+    },
+    {
+      "query": "the treatment didn't work",
+      "rank": 1,
+      "best_result": "The medicine didn't help at all."
+    },
+    {
+      "query": "he left Paris and became an American",
+      "rank": 7,
+      "best_result": "He just got back from Paris."
+    },
+    {
+      "query": "no tongue is worth less than another",
+      "rank": null,
+      "best_result": "You have no natural mother tongue. Isn't that a pity?"
+    },
+    {
+      "query": "that stack is about to fall",
+      "rank": null,
+      "best_result": "It's time to rise up."
+    },
+    {
+      "query": "stop dwelling on yesterday",
+      "rank": null,
+      "best_result": "Stop dwelling on the past."
+    },
+    {
+      "query": "keep climbing, you are almost at the top",
+      "rank": null,
+      "best_result": "It's too steep a climb."
+    },
+    {
+      "query": "pretending to be good is a compliment to goodness",
+      "rank": null,
+      "best_result": "I'm not good at pretending."
+    },
+    {
+      "query": "I'd rather not carry banknotes",
+      "rank": 1,
+      "best_result": "I don't carry cash anymore."
+    },
+    {
+      "query": "strong currents can drown you",
+      "rank": 6,
+      "best_result": "Be mindful of underwater currents, they can pull you away."
+    },
+    {
+      "query": "what to get newlyweds",
+      "rank": null,
+      "best_result": "What kind of a wedding do you want?"
+    },
+    {
+      "query": "your text is missing some punctuation",
+      "rank": 10,
+      "best_result": "Punctuation marks are needed in order to complete a sentence properly."
+    },
+    {
+      "query": "what you can do with dairy",
+      "rank": 1,
+      "best_result": "Milk can be made into butter, cheese, and many other things."
+    },
+    {
+      "query": "someone next door will babysit",
+      "rank": null,
+      "best_result": "I heard you were looking for a babysitter."
+    },
+    {
+      "query": "a fundraiser for poor kids",
+      "rank": 1,
+      "best_result": "For the sake of children in need, we cooperated to collect donations."
+    },
+    {
+      "query": "he paid his way to the top of government",
+      "rank": null,
+      "best_result": "Where did he get the money to pay for all this?"
+    },
+    {
+      "query": "an instructor who made me hate studying",
+      "rank": null,
+      "best_result": "He had an intense hatred of his teacher."
+    },
+    {
+      "query": "aching shoulders and spine",
+      "rank": 2,
+      "best_result": "I got hurt in the shoulder."
+    },
+    {
+      "query": "laundry that might clear a suspect",
+      "rank": 5,
+      "best_result": "Do you have laundry to do?"
+    },
+    {
+      "query": "graceful white birds floating on the water",
+      "rank": 2,
+      "best_result": "White doves are pretty birds."
+    },
+    {
+      "query": "a tiny animal attacked a huge one, which didn't react",
+      "rank": null,
+      "best_result": "The creature was large and clearly visible."
+    },
+    {
+      "query": "no free seats on the railway",
+      "rank": null,
+      "best_result": "There are no empty seats in the library again."
+    },
+    {
+      "query": "tropical beaches are warm in January",
+      "rank": null,
+      "best_result": "Have you ever been to a beach in the winter?"
+    },
+    {
+      "query": "she makes better meals than she used to",
+      "rank": 1,
+      "best_result": "She has improved her skill in cooking recently."
+    },
+    {
+      "query": "I can't think of a gift for him",
+      "rank": 2,
+      "best_result": "I would like to give him a present for his birthday."
+    },
+    {
+      "query": "you don't look well, get some rest",
+      "rank": 9,
+      "best_result": "You do not look well."
+    },
+    {
+      "query": "he and I are not dating",
+      "rank": null,
+      "best_result": "He and I are the same age."
+    }
+  ]
+}
