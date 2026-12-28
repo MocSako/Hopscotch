@@ -1,3 +1,5 @@
+mod build;
+mod embed;
 mod sentences;
 
 use clap::{Parser, Subcommand};
@@ -13,10 +15,12 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     Pick(sentences::Args),
+    Build(build::Args),
 }
 
 fn main() -> anyhow::Result<()> {
     match Cli::parse().command {
         Command::Pick(args) => sentences::run(&args),
+        Command::Build(args) => build::run(&args),
     }
 }
