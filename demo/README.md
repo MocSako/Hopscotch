@@ -1,4 +1,6 @@
-# Demo data
+# Demo
+
+## Data
 
 - `sentences.tsv`: 100,000 English sentences from [Tatoeba](https://tatoeba.org),
   as `id<TAB>text`. They are licensed under
@@ -16,3 +18,35 @@ draw a new sample, unpack the export and run:
 ```sh
 cargo run --release -p vectorforge-demo -- pick --tatoeba eng_sentences.tsv
 ```
+
+## Score
+
+`vf-demo eval` runs the test searches and writes `results/demo_eval.json`:
+
+```sh
+cargo run --release -p vectorforge-demo -- eval
+```
+
+## Put it online
+
+The `Dockerfile` at the top of the repo builds one image that holds the server,
+the model and the index. To try it:
+
+```sh
+docker build -t vf-demo .
+docker run --init --rm -p 8080:8080 vf-demo
+```
+
+On Google Cloud Run, connect the repo and choose:
+
+| Setting | Value |
+|---|---|
+| Branch | `^main$` |
+| Build type | Dockerfile, at `/Dockerfile` |
+| Authentication | Allow public access |
+| Billing | Request-based |
+| Minimum and maximum instances | 0 and 1 |
+| Memory and CPU | 1 GiB and 1 |
+
+The server uses about 320 MB. With no minimum it stops when idle, so the first
+visit after a break is slower. The maximum caps the cost.
