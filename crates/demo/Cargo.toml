@@ -1,0 +1,22 @@
+[package]
+name = "vectorforge-demo"
+description = "Searches 100,000 sentences by meaning from a web page"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.88"
+publish.workspace = true
+
+[[bin]]
+name = "vf-demo"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+fastembed = { version = "8.1", default-features = false, features = [
+    "fancy-regex",
+    "hf-hub-rustls-tls",
+    "ort-download-binaries-rustls-tls",
+] }
+rand_chacha = "0.10"
+vectorforge = { path = "../core" }
