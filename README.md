@@ -9,6 +9,32 @@ On 1,000,000 SIFT vectors it finds 97.9% of the true 10 nearest neighbors in
 
 VectorForge is a working name.
 
+## Demo
+
+The demo searches 100,000 sentences from [Tatoeba](https://tatoeba.org) by
+meaning. Its best result for "music that makes me cry" shares no words with the
+search:
+
+![The demo's search page, with results for "music that makes me cry"](demo/search-page.png)
+
+One Rust program serves the page, turns each search into a vector with
+[all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+and looks it up in a cosine index. To run it on <http://localhost:8080>:
+
+```sh
+cargo run --release -p vectorforge-demo -- build   # about 5 minutes on 4 cores
+cargo run --release -p vectorforge-demo -- serve
+```
+
+A right answer was in the top 3 for 19 of 50 test searches (38%), and in the top
+10 for 28. The searches and their answers were written before any search was run,
+and most avoid the words of their answer. The misses come from the language
+model: a near-exhaustive search scores the same. Each one is in
+[`results/demo_eval.json`](results/demo_eval.json).
+
+[`demo/README.md`](demo/README.md) covers the data, the test and how to put the
+demo online.
+
 ## Results
 
 SIFT1M has 1,000,000 base vectors and 10,000 queries of 128 dimensions. The
@@ -75,7 +101,3 @@ bench/reproduce.sh
 It takes about 30 minutes and rewrites `results`. The numbers above used the
 copy of SIFT1M from [ann-benchmarks.com](https://ann-benchmarks.com), converted
 to these formats.
-
-## Next
-
-A web demo that searches 100,000 sentences by meaning.
