@@ -1,5 +1,6 @@
 mod build;
 mod embed;
+mod eval;
 mod sentences;
 mod serve;
 
@@ -18,6 +19,7 @@ enum Command {
     Pick(sentences::Args),
     Build(build::Args),
     Serve(serve::Args),
+    Eval(eval::Args),
 }
 
 fn main() -> anyhow::Result<()> {
@@ -25,5 +27,6 @@ fn main() -> anyhow::Result<()> {
         Command::Pick(args) => sentences::run(&args),
         Command::Build(args) => build::run(&args),
         Command::Serve(args) => serve::run(args),
+        Command::Eval(args) => eval::run(&args),
     }
 }
