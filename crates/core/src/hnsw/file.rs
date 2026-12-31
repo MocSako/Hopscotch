@@ -62,10 +62,7 @@ impl Hnsw {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
         let file = File::open(path)?;
         let len = file.metadata()?.len();
-        read(BufReader::new(file), len).map_err(|error| match error {
-            Error::Io(e) if e.kind() == io::ErrorKind::UnexpectedEof => malformed("ends too early"),
-            error => error,
-        })
+        read(BufReader::new(file), len).map_err(name_early_end)
     }
 
     fn header(&self) -> Result<[u8; HEADER_LEN], Error> {
@@ -161,16 +158,24 @@ fn read_links(input: &mut impl Read) -> Result<Vec<u32>, Error> {
     (0..count).map(|_| read_u32(input)).collect()
 }
 
-fn read_u32(input: &mut impl Read) -> Result<u32, Error> {
+pub(super) fn read_u32(input: &mut impl Read) -> Result<u32, Error> {
     Ok(u32::from_le_bytes(read_array(input)?))
 }
 
-fn read_array<const N: usize>(input: &mut impl Read) -> Result<[u8; N], Error> {
+pub(super) fn read_array<const N: usize>(input: &mut impl Read) -> Result<[u8; N], Error> {
     let mut bytes = [0; N];
     input.read_exact(&mut bytes)?;
     Ok(bytes)
 }
 
-fn malformed(problem: &str) -> Error {
+/// Reading past the end means that the file is damaged, not that reading failed.
+pub(super) fn name_early_end(error: Error) -> Error {
+    match error {
+        Error::Io(e) if e.kind() == io::ErrorKind::UnexpectedEof => malformed("ends too early"),
+        error => error,
+    }
+}
+
+pub(super) fn malformed(problem: &str) -> Error {
     Error::Format(format!("index {problem}"))
 }

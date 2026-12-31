@@ -1,3 +1,4 @@
+mod compact;
 mod file;
 mod graph;
 mod invariants;
@@ -6,6 +7,7 @@ mod scratch;
 
 use crate::topk::Neighbor;
 use crate::{Error, Index, Metric, l2_squared};
+pub use compact::Compact;
 use graph::Graph;
 use level::level_for;
 use scratch::ScratchPool;
