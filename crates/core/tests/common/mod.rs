@@ -1,9 +1,9 @@
 // Each test file is its own crate and uses only some of these.
 #![allow(dead_code)]
 
+use hopscotch::{BruteForce, Hnsw, Index, Params};
 use rand_chacha::ChaCha12Rng;
 use rand_chacha::rand_core::{Rng, SeedableRng};
-use vectorforge::{BruteForce, Hnsw, Index, Params};
 
 /// `n` vectors with every value uniform in [0, 1).
 pub fn uniform_vectors(n: usize, dim: usize, seed: u64) -> Vec<Vec<f32>> {

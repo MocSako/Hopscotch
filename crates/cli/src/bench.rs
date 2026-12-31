@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, ensure};
+use hopscotch::vecs::{open_fvecs, open_ivecs};
+use hopscotch::{BruteForce, Error, Hnsw, Index};
 use serde::Serialize;
-use vectorforge::vecs::{open_fvecs, open_ivecs};
-use vectorforge::{BruteForce, Error, Hnsw, Index};
 
 /// Measure recall and speed at several values of ef, on one thread.
 ///

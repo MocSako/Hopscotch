@@ -3,8 +3,8 @@ mod common;
 use std::thread;
 
 use common::{build, recall, uniform_vectors};
+use hopscotch::{Hnsw, Index, Metric, Params};
 use proptest::prelude::*;
-use vectorforge::{Hnsw, Index, Metric, Params};
 
 #[test]
 fn graph_stays_valid_and_connected_after_every_insert() {

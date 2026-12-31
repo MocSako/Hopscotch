@@ -4,9 +4,9 @@ use std::time::Instant;
 
 use anyhow::{Context, bail};
 use clap::ValueEnum;
+use hopscotch::vecs::open_fvecs;
+use hopscotch::{Hnsw, Index, Metric, Params};
 use serde::Serialize;
-use vectorforge::vecs::open_fvecs;
-use vectorforge::{Hnsw, Index, Metric, Params};
 
 use crate::machine::{Machine, resident_bytes};
 

@@ -93,7 +93,7 @@ impl Hnsw {
 /// Reads an index from a file of `file_len` bytes.
 fn read(mut input: impl Read, file_len: u64) -> Result<Hnsw, Error> {
     if read_array(&mut input)? != MAGIC {
-        return Err(malformed("is not a VectorForge index"));
+        return Err(malformed("is not a Hopscotch index"));
     }
     let version = read_u32(&mut input)?;
     if version != VERSION {

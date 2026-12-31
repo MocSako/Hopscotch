@@ -9,8 +9,8 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
+use hopscotch::{Hnsw, Index};
 use serde::{Deserialize, Serialize};
-use vectorforge::{Hnsw, Index};
 
 use crate::embed::{Embed, MiniLm};
 use crate::sentences::{self, Sentence};

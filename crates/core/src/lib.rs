@@ -6,7 +6,7 @@
 //! against.
 //!
 //! ```
-//! use vectorforge::{Hnsw, Index, Params};
+//! use hopscotch::{Hnsw, Index, Params};
 //!
 //! let mut index = Hnsw::new(2, Params::default())?;
 //! index.insert(&[0.0, 0.0])?;
@@ -14,7 +14,7 @@
 //!
 //! let hits = index.search(&[3.0, 3.0], 1, 10)?;
 //! assert_eq!(hits, [(id, 1.0)]);
-//! # Ok::<(), vectorforge::Error>(())
+//! # Ok::<(), hopscotch::Error>(())
 //! ```
 
 mod brute_force;

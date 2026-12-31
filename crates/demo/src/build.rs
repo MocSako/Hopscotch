@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::Context;
-use vectorforge::{Hnsw, Index, Metric, Params};
+use hopscotch::{Hnsw, Index, Metric, Params};
 
 use crate::embed::{DIM, Embed, MiniLm};
 use crate::sentences::{self, Sentence};
