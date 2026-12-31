@@ -27,6 +27,6 @@ fn main() -> anyhow::Result<()> {
         Command::Pick(args) => sentences::run(&args),
         Command::Build(args) => build::run(&args),
         Command::Serve(args) => serve::run(args),
-        Command::Eval(args) => eval::run(&args),
+        Command::Eval(args) => eval::run(args),
     }
 }

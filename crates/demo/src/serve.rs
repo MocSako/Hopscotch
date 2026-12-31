@@ -1,5 +1,5 @@
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
@@ -21,9 +21,9 @@ pub const RESULTS: usize = 10;
 const EF: usize = 100;
 const MAX_QUERY_CHARS: usize = 200;
 
-/// Serve the search page.
+/// The files a search needs.
 #[derive(clap::Args)]
-pub struct Args {
+pub struct Files {
     #[arg(long, default_value = "demo/sentences.tsv")]
     sentences: PathBuf,
     /// Index saved by `vf-demo build`.
@@ -32,6 +32,13 @@ pub struct Args {
     /// Where the embedding model is kept.
     #[arg(long, default_value = "data/model")]
     model: PathBuf,
+}
+
+/// Serve the search page.
+#[derive(clap::Args)]
+pub struct Args {
+    #[command(flatten)]
+    files: Files,
     /// Cloud Run sets PORT.
     #[arg(long, env = "PORT", default_value_t = 8080)]
     port: u16,
@@ -79,10 +86,11 @@ impl Demo {
         })
     }
 
-    pub fn load(sentences: &Path, index: &Path, model: PathBuf) -> anyhow::Result<Self> {
-        let sentences = sentences::load(sentences)?;
-        let index = Hnsw::load(index).with_context(|| format!("loading {}", index.display()))?;
-        let model = MiniLm::load(model).context("loading the embedding model")?;
+    pub fn load(files: Files) -> anyhow::Result<Self> {
+        let sentences = sentences::load(&files.sentences)?;
+        let index = Hnsw::load(&files.index)
+            .with_context(|| format!("loading {}", files.index.display()))?;
+        let model = MiniLm::load(files.model).context("loading the embedding model")?;
         Demo::new(index, sentences, Box::new(model))
     }
 
@@ -118,7 +126,7 @@ impl Demo {
 
 #[tokio::main]
 pub async fn run(args: Args) -> anyhow::Result<()> {
-    let demo = Demo::load(&args.sentences, &args.index, args.model)?;
+    let demo = Demo::load(args.files)?;
     let address = SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.port));
     let listener = tokio::net::TcpListener::bind(address)
         .await

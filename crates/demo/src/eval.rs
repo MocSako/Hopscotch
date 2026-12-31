@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, ensure};
 use serde::Serialize;
 
-use crate::serve::{Demo, RESULTS};
+use crate::serve::{Demo, Files, RESULTS};
 
 /// A query is answered if a right sentence is among this many results.
 const TOP: usize = 3;
@@ -18,12 +18,8 @@ pub struct Args {
     queries: PathBuf,
     #[arg(long, default_value = "results/demo_eval.json")]
     out: PathBuf,
-    #[arg(long, default_value = "demo/sentences.tsv")]
-    sentences: PathBuf,
-    #[arg(long, default_value = "data/demo.vfx")]
-    index: PathBuf,
-    #[arg(long, default_value = "data/model")]
-    model: PathBuf,
+    #[command(flatten)]
+    files: Files,
 }
 
 struct Question {
@@ -49,9 +45,9 @@ struct Outcome {
     best_result: String,
 }
 
-pub fn run(args: &Args) -> anyhow::Result<()> {
+pub fn run(args: Args) -> anyhow::Result<()> {
     let questions = load(&args.queries)?;
-    let demo = Demo::load(&args.sentences, &args.index, args.model.clone())?;
+    let demo = Demo::load(args.files)?;
     let report = score(&demo, questions)?;
     for outcome in &report.results {
         let rank = outcome.rank.map_or("-".into(), |rank| rank.to_string());
