@@ -1,4 +1,4 @@
-# VectorForge
+# Hopscotch
 
 A vector search engine in Rust. Given a query vector, it finds the nearest
 stored vectors using an HNSW graph index built from scratch, without wrapping
@@ -6,8 +6,6 @@ FAISS or hnswlib.
 
 On 1,000,000 SIFT vectors it finds 97.9% of the true 10 nearest neighbors in
 0.39 ms (median). That is 116 times faster than exact search, comparing means.
-
-VectorForge is a working name.
 
 ## Demo
 
@@ -22,8 +20,8 @@ One Rust program serves the page, turns each search into a vector with
 and looks it up in a cosine index. To run it on <http://localhost:8080>:
 
 ```sh
-cargo run --release -p vectorforge-demo -- build   # about 5 minutes on 4 cores
-cargo run --release -p vectorforge-demo -- serve
+cargo run --release -p hopscotch-demo -- build   # about 5 minutes on 4 cores
+cargo run --release -p hopscotch-demo -- serve
 ```
 
 A right answer was in the top 3 for 19 of 50 test searches (38%), and in the top
@@ -51,18 +49,18 @@ is how many candidates a search keeps: higher is slower and more accurate.
 | 320 | 0.999 | 1.31 ms | 1.66 ms | 795 | 0.999 | 1,442 |
 | 640 | 0.9999 | 2.38 ms | 3.12 ms | 433 | 0.9999 | 734 |
 
-![Recall against queries per second for VectorForge and hnswlib](results/recall_qps.svg)
+![Recall against queries per second for Hopscotch and hnswlib](results/recall_qps.svg)
 
-| | VectorForge | hnswlib |
+| | Hopscotch | hnswlib |
 |---|---:|---:|
 | Build time | 843 s | 487 s |
 | Memory after the build | 729 MB | not measured |
 
 Exact search takes 43.95 ms per query, averaged over 1,000 queries.
 
-At the same `ef`, VectorForge finds slightly more of the true neighbors and
+At the same `ef`, Hopscotch finds slightly more of the true neighbors and
 answers 53% to 61% as many queries per second. Two known differences: hnswlib
-uses hand-written SIMD for distances, and VectorForge fills every free link slot
+uses hand-written SIMD for distances, and Hopscotch fills every free link slot
 with a skipped neighbor. Filling keeps repeated vectors reachable, but each step
 of a search then has more links to check.
 

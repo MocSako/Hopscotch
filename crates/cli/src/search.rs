@@ -2,8 +2,8 @@ use std::io::{self, BufWriter, Write};
 use std::path::PathBuf;
 
 use anyhow::Context;
-use vectorforge::vecs::open_fvecs;
-use vectorforge::{Hnsw, Index};
+use hopscotch::vecs::open_fvecs;
+use hopscotch::{Hnsw, Index};
 
 /// Print the nearest neighbors of each query as tab-separated lines.
 #[derive(clap::Args)]

@@ -5,7 +5,7 @@ FROM rust:1-trixie AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
-RUN cargo build --release --locked -p vectorforge-demo
+RUN cargo build --release --locked -p hopscotch-demo
 COPY demo/sentences.tsv demo/
 RUN target/release/vf-demo build
 

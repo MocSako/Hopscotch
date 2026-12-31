@@ -16,7 +16,7 @@ Tatoeba's stock characters (Tom, Mary and eight more) were left out first. To
 draw a new sample, unpack the export and run:
 
 ```sh
-cargo run --release -p vectorforge-demo -- pick --tatoeba eng_sentences.tsv
+cargo run --release -p hopscotch-demo -- pick --tatoeba eng_sentences.tsv
 ```
 
 ## Score
@@ -24,7 +24,7 @@ cargo run --release -p vectorforge-demo -- pick --tatoeba eng_sentences.tsv
 `vf-demo eval` runs the test searches and writes `results/demo_eval.json`:
 
 ```sh
-cargo run --release -p vectorforge-demo -- eval
+cargo run --release -p hopscotch-demo -- eval
 ```
 
 ## Put it online
