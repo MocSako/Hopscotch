@@ -1,15 +1,14 @@
 mod file;
+mod graph;
 mod invariants;
 mod level;
 mod scratch;
 
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
-
-use crate::topk::{Neighbor, TopK};
+use crate::topk::Neighbor;
 use crate::{Error, Index, Metric, l2_squared};
+use graph::Graph;
 use level::level_for;
-use scratch::{Scratch, ScratchPool};
+use scratch::ScratchPool;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Params {
@@ -121,7 +120,7 @@ impl Hnsw {
         let top = level.min(self.max_level);
         let ef = self.params.ef_construction.max(self.params.m);
         self.scratch.with(|scratch| {
-            let mut nearest = self.descend(vector, entry, top, scratch);
+            let mut nearest = self.descend(vector, entry, self.max_level, top, scratch);
             let mut neighbors = vec![Vec::new(); top + 1];
             for layer in (0..=top).rev() {
                 nearest = self.search_layer(vector, &nearest, ef, layer, scratch);
@@ -184,63 +183,6 @@ impl Hnsw {
         kept
     }
 
-    /// Walks greedily from the entry point down to just above `layer`, and
-    /// returns where to start on `layer`.
-    fn descend(
-        &self,
-        query: &[f32],
-        entry: u32,
-        layer: usize,
-        scratch: &mut Scratch,
-    ) -> Vec<Neighbor> {
-        let distance = l2_squared(query, self.vector(entry));
-        let mut nearest = vec![Neighbor {
-            distance,
-            id: entry,
-        }];
-        for layer in (layer + 1..=self.max_level).rev() {
-            nearest = self.search_layer(query, &nearest, 1, layer, scratch);
-        }
-        nearest
-    }
-
-    /// Finds about the `ef` nearest nodes on one layer, nearest first.
-    fn search_layer(
-        &self,
-        query: &[f32],
-        starts: &[Neighbor],
-        ef: usize,
-        layer: usize,
-        scratch: &mut Scratch,
-    ) -> Vec<Neighbor> {
-        scratch.reset(self.len());
-        let mut candidates = BinaryHeap::new();
-        let mut results = TopK::new(ef);
-        for &start in starts {
-            scratch.visit(start.id);
-            candidates.push(Reverse(start));
-            results.push(start);
-        }
-
-        while let Some(Reverse(candidate)) = candidates.pop() {
-            // Every other candidate is at least this far, so none can help.
-            if results.is_full_and_closer_than(candidate.distance) {
-                break;
-            }
-            for &id in &self.links[candidate.id as usize][layer] {
-                if !scratch.visit(id) {
-                    continue;
-                }
-                let distance = l2_squared(query, self.vector(id));
-                let neighbor = Neighbor { distance, id };
-                if results.push(neighbor) {
-                    candidates.push(Reverse(neighbor));
-                }
-            }
-        }
-        results.into_sorted_vec()
-    }
-
     fn vector(&self, id: u32) -> &[f32] {
         let start = id as usize * self.dim;
         &self.vectors[start..start + self.dim]
@@ -255,6 +197,22 @@ impl Hnsw {
     }
 }
 
+impl Graph for Hnsw {
+    type Query = [f32];
+
+    fn nodes(&self) -> usize {
+        self.links.len()
+    }
+
+    fn links(&self, id: u32, layer: usize) -> &[u32] {
+        &self.links[id as usize][layer]
+    }
+
+    fn distance(&self, query: &[f32], id: u32) -> f32 {
+        l2_squared(query, self.vector(id))
+    }
+}
+
 impl Index for Hnsw {
     fn search(&self, query: &[f32], k: usize, ef: usize) -> Result<Vec<(u32, f32)>, Error> {
         let metric = self.params.metric;
@@ -266,7 +224,7 @@ impl Index for Hnsw {
             return Ok(Vec::new());
         }
         let nearest = self.scratch.with(|scratch| {
-            let starts = self.descend(&query, entry, 0, scratch);
+            let starts = self.descend(&query, entry, self.max_level, 0, scratch);
             self.search_layer(&query, &starts, ef.max(k), 0, scratch)
         });
         let hits = nearest.into_iter().take(k);
