@@ -43,7 +43,7 @@ impl Drop for TempDir {
 fn vf(dir: &Path, args: &str) -> Output {
     Command::new(env!("CARGO_BIN_EXE_vf"))
         .current_dir(dir)
-        .args(args.split(' '))
+        .args(args.split_whitespace())
         .output()
         .unwrap()
 }
@@ -102,8 +102,7 @@ fn bench_writes_a_row_for_each_ef() {
     stdout(vf(&dir.0, "build --data base.fvecs --out line.vfx"));
     let args = "bench --index line.vfx --data base.fvecs --queries query.fvecs \
                 --truth truth.ivecs --k 2 --sweep 10,20 --out results";
-    let args = args.split_whitespace().collect::<Vec<_>>().join(" ");
-    stdout(vf(&dir.0, &args));
+    stdout(vf(&dir.0, args));
 
     let csv = dir.read("results/sweep.csv");
     let rows: Vec<Vec<&str>> = csv.lines().map(|row| row.split(',').collect()).collect();
