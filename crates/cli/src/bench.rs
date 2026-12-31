@@ -1,4 +1,3 @@
-use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
@@ -7,7 +6,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, ensure};
 use serde::Serialize;
 use vectorforge::vecs::{open_fvecs, open_ivecs};
-use vectorforge::{BruteForce, Hnsw, Index, Metric};
+use vectorforge::{BruteForce, Error, Hnsw, Index};
 
 /// Measure recall and speed at several values of ef, on one thread.
 ///
@@ -46,11 +45,10 @@ struct BruteForceReport {
 
 /// The results for one value of ef.
 struct Row {
-    ef: usize,
     recall: f64,
-    p50: Duration,
-    p99: Duration,
-    mean: Duration,
+    p50_us: f64,
+    p99_us: f64,
+    mean_us: f64,
     qps: f64,
 }
 
@@ -58,8 +56,14 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     let k = args.k as usize;
     let index =
         Hnsw::load(&args.index).with_context(|| format!("loading {}", args.index.display()))?;
+    let data = read_all(&args.data, open_fvecs)?;
     let queries = read_all(&args.queries, open_fvecs)?;
     let truth = read_all(&args.truth, open_ivecs)?;
+    ensure!(
+        data.len() == index.len() && data.iter().all(|v| v.len() == index.dim()),
+        "the index was not built from {}",
+        args.data.display()
+    );
     ensure!(!queries.is_empty(), "there are no queries");
     ensure!(
         queries.len() == truth.len(),
@@ -73,20 +77,19 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     );
     fs::create_dir_all(&args.out)?;
 
-    // The farthest true neighbor sets how close a hit has to be.
-    let farthest: Vec<u32> = truth.iter().map(|ids| ids[k - 1]).collect();
-    let (exact, neighbors) = load_data(&args.data, index.metric(), &farthest)?;
-    ensure!(
-        exact.len() == index.len() && exact.dim() == index.dim(),
-        "the index was not built from {}",
-        args.data.display()
-    );
+    let metric = index.metric();
     let mut limits = Vec::with_capacity(queries.len());
-    for (query, id) in queries.iter().zip(&farthest) {
-        let neighbor = neighbors
-            .get(id)
+    for (query, ids) in queries.iter().zip(&truth) {
+        // The farthest true neighbor sets how close a hit has to be.
+        let id = ids[k - 1];
+        let neighbor = data
+            .get(id as usize)
             .with_context(|| format!("true neighbor {id} is not in the data"))?;
-        limits.push(index.metric().distance(query, neighbor)?);
+        limits.push(metric.distance(query, neighbor)?);
+    }
+    let mut exact = BruteForce::new(index.dim(), metric)?;
+    for vector in &data {
+        exact.insert(vector)?;
     }
 
     let sample = &queries[..queries.len().min(args.brute_force_queries.max(1))];
@@ -98,8 +101,8 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     println!("Exact search: {:.3} ms per query", brute_force.mean_ms);
     let json = serde_json::to_string_pretty(&brute_force)? + "\n";
     fs::write(args.out.join("brute_force.json"), json)?;
-    // Free the second copy of the vectors before timing the index.
-    drop(exact);
+    // Free both copies of the vectors before timing the index.
+    drop((data, exact));
 
     let mut csv = BufWriter::new(File::create(args.out.join("sweep.csv"))?);
     writeln!(csv, "ef,recall,p50_us,p99_us,mean_us,qps")?;
@@ -107,22 +110,13 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
     for &ef in &args.sweep {
         let row = measure(&index, &queries, &limits, k, ef)?;
         println!(
-            "{:>6}  {:<10.4} {:>7.1}  {:>7.1}  {:>7.0}",
-            row.ef,
-            row.recall,
-            micros(row.p50),
-            micros(row.p99),
-            row.qps
+            "{ef:>6}  {:<10.4} {:>7.1}  {:>7.1}  {:>7.0}",
+            row.recall, row.p50_us, row.p99_us, row.qps
         );
         writeln!(
             csv,
-            "{},{:.5},{:.2},{:.2},{:.2},{:.1}",
-            row.ef,
-            row.recall,
-            micros(row.p50),
-            micros(row.p99),
-            micros(row.mean),
-            row.qps
+            "{ef},{:.5},{:.2},{:.2},{:.2},{:.1}",
+            row.recall, row.p50_us, row.p99_us, row.mean_us, row.qps
         )?;
     }
     csv.flush()?;
@@ -130,42 +124,13 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
 }
 
 /// Reads every vector of a file.
-fn read_all<T, I>(
-    path: &Path,
-    open: impl Fn(PathBuf) -> Result<I, vectorforge::Error>,
-) -> anyhow::Result<Vec<T>>
+fn read_all<T, I>(path: &Path, open: fn(PathBuf) -> Result<I, Error>) -> anyhow::Result<Vec<T>>
 where
-    I: Iterator<Item = Result<T, vectorforge::Error>>,
+    I: Iterator<Item = Result<T, Error>>,
 {
-    open(path.to_path_buf())
+    open(path.into())
         .and_then(|vectors| vectors.collect())
         .with_context(|| format!("reading {}", path.display()))
-}
-
-/// Loads the data into an exact index, and returns the vectors with the given
-/// ids as well.
-fn load_data(
-    path: &Path,
-    metric: Metric,
-    ids: &[u32],
-) -> anyhow::Result<(BruteForce, HashMap<u32, Vec<f32>>)> {
-    let reading = || format!("reading {}", path.display());
-    let wanted: HashSet<u32> = ids.iter().copied().collect();
-    let mut kept = HashMap::new();
-    let mut exact: Option<BruteForce> = None;
-    for vector in open_fvecs(path).with_context(reading)? {
-        let vector = vector.with_context(reading)?;
-        let exact = match &mut exact {
-            Some(exact) => exact,
-            None => exact.insert(BruteForce::new(vector.len(), metric)?),
-        };
-        let id = exact.insert(&vector)?;
-        if wanted.contains(&id) {
-            kept.insert(id, vector);
-        }
-    }
-    let exact = exact.with_context(|| format!("{} has no vectors", path.display()))?;
-    Ok((exact, kept))
 }
 
 type Hits = Vec<(u32, f32)>;
@@ -204,13 +169,13 @@ fn measure(
     passes.sort_by_key(|times| times.iter().sum::<Duration>());
     let mut times = passes.swap_remove(1);
     times.sort_unstable();
+    let mean = mean(&times);
     Ok(Row {
-        ef,
         recall: recall(&hits, limits, k),
-        p50: percentile(&times, 50),
-        p99: percentile(&times, 99),
-        mean: mean(&times),
-        qps: 1.0 / mean(&times).as_secs_f64(),
+        p50_us: micros(percentile(&times, 50)),
+        p99_us: micros(percentile(&times, 99)),
+        mean_us: micros(mean),
+        qps: 1.0 / mean.as_secs_f64(),
     })
 }
 
