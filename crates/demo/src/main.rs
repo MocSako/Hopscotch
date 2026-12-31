@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 
 /// Searches sentences by meaning.
 #[derive(Parser)]
-#[command(name = "vf-demo", version)]
+#[command(name = "hopscotch-demo", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
