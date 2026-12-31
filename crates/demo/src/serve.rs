@@ -26,7 +26,7 @@ const MAX_QUERY_CHARS: usize = 200;
 pub struct Files {
     #[arg(long, default_value = "demo/sentences.tsv")]
     sentences: PathBuf,
-    /// Index saved by `vf-demo build`.
+    /// Index saved by `hopscotch-demo build`.
     #[arg(long, default_value = "data/demo.vfx")]
     index: PathBuf,
     /// Where the embedding model is kept.

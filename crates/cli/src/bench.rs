@@ -13,7 +13,7 @@ use serde::Serialize;
 /// Writes `sweep.csv`, and the time of exact search to `brute_force.json`.
 #[derive(clap::Args)]
 pub struct Args {
-    /// Index saved by `vf build`.
+    /// Index saved by `hopscotch build`.
     #[arg(long)]
     index: PathBuf,
     /// The vectors the index was built from.

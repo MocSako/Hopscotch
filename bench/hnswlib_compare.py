@@ -1,4 +1,4 @@
-"""Runs hnswlib on the same data and parameters as `vf build` and `vf bench`.
+"""Runs hnswlib on the same data and parameters as `hopscotch build` and `bench`.
 
 Writes `hnswlib.csv` and `hnswlib_build.json`. Everything runs on one thread;
 hnswlib uses every core unless told otherwise.
@@ -39,7 +39,7 @@ def main():
     data = read_vecs(args.data, "<f4")
     queries = read_vecs(args.queries, "<f4")
     truth = read_vecs(args.truth, "<i4")
-    # A hit counts if it is as close as the k-th true neighbor, as in vf bench.
+    # A hit counts if it is as close as the k-th true neighbor, as in hopscotch bench.
     farthest = data[truth[:, args.k - 1]]
     limits = ((queries - farthest) ** 2).sum(axis=1)
 

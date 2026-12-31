@@ -8,7 +8,7 @@ use hopscotch::{Hnsw, Index};
 /// Print the nearest neighbors of each query as tab-separated lines.
 #[derive(clap::Args)]
 pub struct Args {
-    /// Index saved by `vf build`.
+    /// Index saved by `hopscotch build`.
     #[arg(long)]
     index: PathBuf,
     /// Queries, in an .fvecs file.
@@ -24,7 +24,7 @@ pub struct Args {
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
     match print_hits(args) {
-        // The reader has seen enough, as in `vf search ... | head`.
+        // The reader has seen enough, as in `hopscotch search ... | head`.
         Err(error) if is_broken_pipe(&error) => Ok(()),
         result => result,
     }

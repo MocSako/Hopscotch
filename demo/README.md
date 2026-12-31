@@ -21,7 +21,7 @@ cargo run --release -p hopscotch-demo -- pick --tatoeba eng_sentences.tsv
 
 ## Score
 
-`vf-demo eval` runs the test searches and writes `results/demo_eval.json`:
+`hopscotch-demo eval` runs the test searches and writes `results/demo_eval.json`:
 
 ```sh
 cargo run --release -p hopscotch-demo -- eval
@@ -33,8 +33,8 @@ The `Dockerfile` at the top of the repo builds one image that holds the server,
 the model and the index. To try it:
 
 ```sh
-docker build -t vf-demo .
-docker run --init --rm -p 8080:8080 vf-demo
+docker build -t hopscotch-demo .
+docker run --init --rm -p 8080:8080 hopscotch-demo
 ```
 
 On Google Cloud Run, connect the repo and choose:

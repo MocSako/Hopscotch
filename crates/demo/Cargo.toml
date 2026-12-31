@@ -7,7 +7,7 @@ rust-version = "1.88"
 publish.workspace = true
 
 [[bin]]
-name = "vf-demo"
+name = "hopscotch-demo"
 path = "src/main.rs"
 
 [dependencies]

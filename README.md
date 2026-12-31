@@ -82,8 +82,8 @@ median of seven runs.
 
 ```sh
 cargo build --release
-target/release/vf build --data base.fvecs --out base.vfx
-target/release/vf search --index base.vfx --query queries.fvecs --k 10 --ef 80
+target/release/hopscotch build --data base.fvecs --out base.vfx
+target/release/hopscotch search --index base.vfx --query queries.fvecs --k 10 --ef 80
 ```
 
 ## Reproduce the benchmark
