@@ -27,7 +27,7 @@ pub struct Files {
     #[arg(long, default_value = "demo/sentences.tsv")]
     sentences: PathBuf,
     /// Index saved by `hopscotch-demo build`.
-    #[arg(long, default_value = "data/demo.vfx")]
+    #[arg(long, default_value = "data/demo.hop")]
     index: PathBuf,
     /// Where the embedding model is kept.
     #[arg(long, default_value = "data/model")]
