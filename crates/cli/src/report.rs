@@ -87,15 +87,14 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
         row.ef, row.recall, row.p50_us, row.p99_us, row.qps
     );
 
-    let points = |rows: &mut dyn Iterator<Item = (f64, f64)>| rows.collect::<Vec<_>>();
     let svg = chart::draw(&[
         Series {
             name: "VectorForge",
-            points: points(&mut sweep.iter().map(|row| (row.recall, row.qps))),
+            points: sweep.iter().map(|row| (row.recall, row.qps)).collect(),
         },
         Series {
             name: "hnswlib",
-            points: points(&mut hnswlib.iter().map(|row| (row.recall, row.qps))),
+            points: hnswlib.iter().map(|row| (row.recall, row.qps)).collect(),
         },
     ]);
     write(&dir.join("recall_qps.svg"), &svg)?;
@@ -123,18 +122,17 @@ fn operating_point(sweep: &[Row], target_recall: f64) -> Option<&Row> {
 
 /// Pairs up the rows that both libraries ran.
 fn compare(sweep: &[Row], hnswlib: &[HnswlibRow]) -> Vec<Comparison> {
-    let pairs = hnswlib
-        .iter()
-        .filter_map(|theirs| Some((sweep.iter().find(|ours| ours.ef == theirs.ef)?, theirs)));
-    pairs
-        .map(|(ours, theirs)| Comparison {
+    let compare_row = |theirs: &HnswlibRow| {
+        let ours = sweep.iter().find(|ours| ours.ef == theirs.ef)?;
+        Some(Comparison {
             ef: theirs.ef,
             recall: theirs.recall,
             qps: theirs.qps,
             recall_gap: ours.recall - theirs.recall,
             qps_ratio: ours.qps / theirs.qps,
         })
-        .collect()
+    };
+    hnswlib.iter().filter_map(compare_row).collect()
 }
 
 fn read_csv<T: DeserializeOwned>(path: &Path) -> anyhow::Result<Vec<T>> {
