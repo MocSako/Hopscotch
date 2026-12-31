@@ -1,4 +1,5 @@
-use std::path::{Path, PathBuf};
+use std::fs;
+use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::Context;
@@ -25,9 +26,8 @@ pub struct Args {
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
     let sentences = sentences::load(&args.sentences)?;
-    for path in [args.out.parent(), Some(args.model.as_path())] {
-        let path = path.unwrap_or(Path::new("."));
-        std::fs::create_dir_all(path).with_context(|| format!("creating {}", path.display()))?;
+    if let Some(dir) = args.out.parent() {
+        fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
     }
     let mut model = MiniLm::load(args.model.clone()).context("loading the embedding model")?;
     let index = build(&sentences, &mut model)?;
