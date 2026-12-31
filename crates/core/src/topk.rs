@@ -80,10 +80,14 @@ impl TopK {
 mod tests {
     use super::*;
 
+    fn neighbor(distance: f32, id: u32) -> Neighbor {
+        Neighbor { distance, id }
+    }
+
     fn top(k: usize, items: &[(f32, u32)]) -> Vec<(f32, u32)> {
         let mut top = TopK::new(k);
         for &(distance, id) in items {
-            top.push(Neighbor { distance, id });
+            top.push(neighbor(distance, id));
         }
         let sorted = top.into_sorted_vec();
         sorted.iter().map(|n| (n.distance, n.id)).collect()
@@ -115,32 +119,17 @@ mod tests {
     #[test]
     fn push_reports_whether_the_neighbor_was_kept() {
         let mut top = TopK::new(1);
-        assert!(top.push(Neighbor {
-            distance: 2.0,
-            id: 0
-        }));
-        assert!(!top.push(Neighbor {
-            distance: 3.0,
-            id: 1
-        }));
-        assert!(top.push(Neighbor {
-            distance: 1.0,
-            id: 2
-        }));
+        assert!(top.push(neighbor(2.0, 0)));
+        assert!(!top.push(neighbor(3.0, 1)));
+        assert!(top.push(neighbor(1.0, 2)));
     }
 
     #[test]
     fn is_full_and_closer_than_needs_k_strictly_nearer_neighbors() {
         let mut top = TopK::new(2);
-        top.push(Neighbor {
-            distance: 1.0,
-            id: 0,
-        });
+        top.push(neighbor(1.0, 0));
         assert!(!top.is_full_and_closer_than(5.0));
-        top.push(Neighbor {
-            distance: 2.0,
-            id: 1,
-        });
+        top.push(neighbor(2.0, 1));
         assert!(top.is_full_and_closer_than(5.0));
         assert!(!top.is_full_and_closer_than(2.0));
     }
