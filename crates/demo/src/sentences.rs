@@ -70,7 +70,10 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
 /// Reads a sentence file written by [`run`].
 pub fn load(path: &Path) -> anyhow::Result<Vec<Sentence>> {
     let reading = || format!("reading {}", path.display());
-    let input = BufReader::new(File::open(path).with_context(reading)?);
+    parse(BufReader::new(File::open(path).with_context(reading)?)).with_context(reading)
+}
+
+pub fn parse(input: impl BufRead) -> anyhow::Result<Vec<Sentence>> {
     let sentences: Vec<Sentence> = input
         .lines()
         .map(|line| {
@@ -82,11 +85,8 @@ pub fn load(path: &Path) -> anyhow::Result<Vec<Sentence>> {
                 text: text.into(),
             })
         })
-        .collect::<anyhow::Result<_>>()
-        .with_context(reading)?;
-    if sentences.is_empty() {
-        bail!("{} has no sentences", path.display());
-    }
+        .collect::<anyhow::Result<_>>()?;
+    ensure!(!sentences.is_empty(), "there are no sentences");
     Ok(sentences)
 }
 

@@ -10,29 +10,27 @@ use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use hopscotch::{Hnsw, Index};
+use hopscotch_browser::{EF, RESULTS};
 use serde::{Deserialize, Serialize};
 
 use crate::embed::{Embed, MiniLm};
 use crate::sentences::{self, Sentence};
 
-const PAGE: &str = include_str!("site/index.html");
+pub const PAGE: &str = include_str!("site/index.html");
 const SCRIPT: &str = include_str!("site/server_search.js");
-pub const RESULTS: usize = 10;
-/// Candidates kept per search. The benchmark reaches 98% recall at 80.
-const EF: usize = 100;
 const MAX_QUERY_CHARS: usize = 200;
 
 /// The files a search needs.
 #[derive(clap::Args)]
 pub struct Files {
     #[arg(long, default_value = "demo/sentences.tsv")]
-    sentences: PathBuf,
+    pub sentences: PathBuf,
     /// Index saved by `hopscotch-demo build`.
     #[arg(long, default_value = "data/demo.hop")]
-    index: PathBuf,
+    pub index: PathBuf,
     /// Where the embedding model is kept.
     #[arg(long, default_value = "data/model")]
-    model: PathBuf,
+    pub model: PathBuf,
 }
 
 /// Serve the search page.
@@ -68,6 +66,21 @@ pub struct Hit {
     pub similarity: f32,
 }
 
+impl Hit {
+    /// Looks up what a search found, given as `(line number, distance)`.
+    pub fn list(found: &[(u32, f32)], sentences: &[Sentence]) -> Vec<Self> {
+        let hit = |&(id, distance): &(u32, f32)| {
+            let sentence = &sentences[id as usize];
+            Hit {
+                tatoeba_id: sentence.tatoeba_id,
+                text: sentence.text.clone(),
+                similarity: 1.0 - distance,
+            }
+        };
+        found.iter().map(hit).collect()
+    }
+}
+
 impl Demo {
     pub fn new(
         index: Hnsw,
@@ -95,8 +108,8 @@ impl Demo {
         Demo::new(index, sentences, Box::new(model))
     }
 
-    pub fn contains(&self, tatoeba_id: u32) -> bool {
-        self.sentences.iter().any(|s| s.tatoeba_id == tatoeba_id)
+    pub fn sentences(&self) -> &[Sentence] {
+        &self.sentences
     }
 
     pub fn search(&self, query: &str) -> anyhow::Result<Results> {
@@ -109,16 +122,8 @@ impl Demo {
         let embedded = Instant::now();
         let hits = self.index.search(&vector, RESULTS, EF)?;
         let searched = Instant::now();
-        let hits = hits.into_iter().map(|(id, distance)| {
-            let sentence = &self.sentences[id as usize];
-            Hit {
-                tatoeba_id: sentence.tatoeba_id,
-                text: sentence.text.clone(),
-                similarity: 1.0 - distance,
-            }
-        });
         Ok(Results {
-            hits: hits.collect(),
+            hits: Hit::list(&hits, &self.sentences),
             embed_ms: (embedded - start).as_secs_f64() * 1e3,
             search_ms: (searched - embedded).as_secs_f64() * 1e3,
         })
