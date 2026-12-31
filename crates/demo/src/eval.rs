@@ -4,10 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, ensure};
 use serde::Serialize;
 
-use crate::serve::{Demo, RESULTS};
-
-/// A query is answered if a right sentence is among this many results.
-const TOP: usize = 3;
+use crate::serve::{Demo, Files, Hit, RESULTS};
 
 /// Score the demo on queries with known answers.
 #[derive(clap::Args)]
@@ -18,12 +15,8 @@ pub struct Args {
     queries: PathBuf,
     #[arg(long, default_value = "results/demo_eval.json")]
     out: PathBuf,
-    #[arg(long, default_value = "demo/sentences.tsv")]
-    sentences: PathBuf,
-    #[arg(long, default_value = "data/demo.vfx")]
-    index: PathBuf,
-    #[arg(long, default_value = "data/model")]
-    model: PathBuf,
+    #[command(flatten)]
+    files: Files,
 }
 
 struct Question {
@@ -49,16 +42,16 @@ struct Outcome {
     best_result: String,
 }
 
-pub fn run(args: &Args) -> anyhow::Result<()> {
+pub fn run(args: Args) -> anyhow::Result<()> {
     let questions = load(&args.queries)?;
-    let demo = Demo::load(&args.sentences, &args.index, args.model.clone())?;
+    let demo = Demo::load(args.files)?;
     let report = score(&demo, questions)?;
     for outcome in &report.results {
         let rank = outcome.rank.map_or("-".into(), |rank| rank.to_string());
         println!("{rank:>2}  {}  =>  {}", outcome.query, outcome.best_result);
     }
     println!(
-        "{} of {} answered in the top {TOP}",
+        "{} of {} answered in the top 3",
         report.answered_in_top_3, report.queries
     );
     fs::write(&args.out, serde_json::to_string_pretty(&report)? + "\n")
@@ -89,17 +82,12 @@ fn score(demo: &Demo, questions: Vec<Question>) -> anyhow::Result<Report> {
         for &id in &answers {
             ensure!(demo.contains(id), "{query:?} expects unknown sentence {id}");
         }
-        let hits = demo.search(&query, RESULTS)?.hits;
-        let first = hits
-            .iter()
-            .position(|hit| answers.contains(&hit.tatoeba_id));
+        let hits = demo.search(&query)?.hits;
+        let is_right = |hit: &Hit| answers.contains(&hit.tatoeba_id);
         results.push(Outcome {
             query,
-            rank: first.map(|i| i + 1),
-            best_result: hits
-                .into_iter()
-                .next()
-                .map_or(String::new(), |hit| hit.text),
+            rank: hits.iter().position(is_right).map(|i| i + 1),
+            best_result: hits[0].text.clone(),
         });
     }
     let within = |top| {
@@ -109,9 +97,9 @@ fn score(demo: &Demo, questions: Vec<Question>) -> anyhow::Result<Report> {
     Ok(Report {
         queries: results.len(),
         answered_in_top_1: within(1),
-        answered_in_top_3: within(TOP),
+        answered_in_top_3: within(3),
         answered_in_top_10: within(RESULTS),
-        share_in_top_3: within(TOP) as f64 / results.len() as f64,
+        share_in_top_3: within(3) as f64 / results.len() as f64,
         results,
     })
 }

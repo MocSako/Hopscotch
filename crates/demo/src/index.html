@@ -115,16 +115,18 @@
       const response = await fetch("/api/search?" + new URLSearchParams({ q: query }));
       const body = await response.json();
       if (request !== latest) return;
-      if (!response.ok) throw new Error(body.error);
-      show(body);
-    } catch (error) {
-      if (request !== latest) return;
-      hits.replaceChildren();
-      const known = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError);
-      status.textContent = known ? error.message : "The server can't be reached. Please try again.";
+      if (response.ok) show(body);
+      else showMessage(body.error);
+    } catch {
+      if (request === latest) showMessage("The server can't be reached. Please try again.");
     } finally {
       clearTimeout(slow);
     }
+  }
+
+  function showMessage(message) {
+    status.textContent = message;
+    hits.replaceChildren();
   }
 
   function show(body) {
@@ -155,8 +157,7 @@
       search(query);
     } else {
       latest++;
-      status.textContent = "";
-      hits.replaceChildren();
+      showMessage("");
     }
   }
 
