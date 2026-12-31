@@ -938,6 +938,7 @@ dependencies = [
 name = "hopscotch-browser"
 version = "0.1.0"
 dependencies = [
+ "safetensors",
  "unicode-normalization",
  "unicode-properties",
 ]
