@@ -11,7 +11,7 @@ struct TempFile(PathBuf);
 
 impl TempFile {
     fn new(name: &str) -> Self {
-        let name = format!("hopscotch-{}-{name}.vfx", process::id());
+        let name = format!("hopscotch-{}-{name}.hop", process::id());
         TempFile(std::env::temp_dir().join(name))
     }
 }
