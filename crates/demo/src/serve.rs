@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use anyhow::{Context, ensure};
 use axum::extract::{Query, State};
-use axum::http::StatusCode;
+use axum::http::{StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
@@ -15,7 +15,8 @@ use serde::{Deserialize, Serialize};
 use crate::embed::{Embed, MiniLm};
 use crate::sentences::{self, Sentence};
 
-const PAGE: &str = include_str!("index.html");
+const PAGE: &str = include_str!("site/index.html");
+const SCRIPT: &str = include_str!("site/server_search.js");
 pub const RESULTS: usize = 10;
 /// Candidates kept per search. The benchmark reaches 98% recall at 80.
 const EF: usize = 100;
@@ -139,6 +140,7 @@ pub async fn run(args: Args) -> anyhow::Result<()> {
 fn router(demo: Demo) -> Router {
     Router::new()
         .route("/", get(|| async { Html(PAGE) }))
+        .route("/search.js", get(script))
         .route("/api/search", get(search))
         .with_state(Arc::new(demo))
 }
@@ -147,6 +149,10 @@ fn router(demo: Demo) -> Router {
 struct SearchParams {
     #[serde(default)]
     q: String,
+}
+
+async fn script() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/javascript")], SCRIPT)
 }
 
 async fn search(
@@ -260,6 +266,8 @@ pub mod tests {
         let (status, body) = get("/").await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.starts_with("<!doctype html>"));
+        let (status, _) = get("/search.js").await;
+        assert_eq!(status, StatusCode::OK);
     }
 
     #[test]
