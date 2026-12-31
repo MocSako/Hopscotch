@@ -37,7 +37,8 @@ pub struct Args {
     report: Option<PathBuf>,
 }
 
-#[derive(Clone, Copy, ValueEnum)]
+#[derive(Clone, Copy, Serialize, ValueEnum)]
+#[serde(rename_all = "lowercase")]
 enum MetricArg {
     L2,
     Cosine,
@@ -47,7 +48,7 @@ enum MetricArg {
 struct Report {
     vectors: usize,
     dim: usize,
-    metric: &'static str,
+    metric: MetricArg,
     m: usize,
     ef_construction: usize,
     seed: u64,
@@ -60,15 +61,14 @@ struct Report {
 }
 
 pub fn run(args: &Args) -> anyhow::Result<()> {
-    let (metric, metric_name) = match args.metric {
-        MetricArg::L2 => (Metric::L2, "l2"),
-        MetricArg::Cosine => (Metric::Cosine, "cosine"),
-    };
     let params = Params {
         m: args.m,
         ef_construction: args.ef_construction,
         seed: args.seed,
-        metric,
+        metric: match args.metric {
+            MetricArg::L2 => Metric::L2,
+            MetricArg::Cosine => Metric::Cosine,
+        },
     };
     let data = || format!("reading {}", args.data.display());
 
@@ -106,7 +106,7 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
         let report = Report {
             vectors: index.len(),
             dim: index.dim(),
-            metric: metric_name,
+            metric: args.metric,
             m: params.m,
             ef_construction: params.ef_construction,
             seed: params.seed,
