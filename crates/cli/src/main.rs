@@ -9,7 +9,7 @@ use clap::{Parser, Subcommand};
 
 /// Builds, searches and benchmarks nearest neighbor indexes.
 #[derive(Parser)]
-#[command(name = "vf", version)]
+#[command(name = "hopscotch", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,

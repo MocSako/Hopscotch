@@ -927,6 +927,42 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85cee263a262c89b17538eb1e14bda909041bd04697952806b2e5511afa42fc6"
 
 [[package]]
+name = "hopscotch"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "rand_chacha 0.10.1",
+]
+
+[[package]]
+name = "hopscotch-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "csv",
+ "hopscotch",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "hopscotch-demo"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "clap",
+ "fastembed",
+ "hopscotch",
+ "rand_chacha 0.10.1",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2602,42 +2638,6 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
-
-[[package]]
-name = "vectorforge"
-version = "0.1.0"
-dependencies = [
- "proptest",
- "rand_chacha 0.10.1",
-]
-
-[[package]]
-name = "vectorforge-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "csv",
- "serde",
- "serde_json",
- "vectorforge",
-]
-
-[[package]]
-name = "vectorforge-demo"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "clap",
- "fastembed",
- "rand_chacha 0.10.1",
- "serde",
- "serde_json",
- "tokio",
- "tower",
- "vectorforge",
-]
 
 [[package]]
 name = "version_check"

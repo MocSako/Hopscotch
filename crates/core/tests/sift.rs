@@ -13,8 +13,8 @@ use std::path::PathBuf;
 use std::thread;
 
 use common::{build, recall};
-use vectorforge::vecs::{open_fvecs, open_ivecs};
-use vectorforge::{BruteForce, Index, Metric, Params, l2_squared};
+use hopscotch::vecs::{open_fvecs, open_ivecs};
+use hopscotch::{BruteForce, Index, Metric, Params, l2_squared};
 
 const BASE_10K: &[u8] = include_bytes!("data/sift10k_base.u8");
 const QUERIES_1K: &[u8] = include_bytes!("data/sift10k_query.u8");

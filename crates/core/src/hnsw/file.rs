@@ -1,4 +1,4 @@
-//! The `.vfx` index file.
+//! The `.hop` index file.
 //!
 //! Everything is little-endian. A 64-byte header is followed by:
 //!
@@ -9,7 +9,7 @@
 //!
 //! | Offset | Header field                       | Type |
 //! | ------ | ---------------------------------- | ---- |
-//! | 0      | `VFX1`                             |      |
+//! | 0      | `HOP1`                             |      |
 //! | 4      | version                            | u32  |
 //! | 8      | metric                             | u32  |
 //! | 12     | dimension                          | u32  |
@@ -28,7 +28,7 @@ use std::path::Path;
 use super::{Hnsw, Params};
 use crate::{Error, Index, Metric};
 
-const MAGIC: [u8; 4] = *b"VFX1";
+const MAGIC: [u8; 4] = *b"HOP1";
 const VERSION: u32 = 1;
 const HEADER_LEN: usize = 64;
 const NO_ENTRY: u32 = u32::MAX;
@@ -93,7 +93,7 @@ impl Hnsw {
 /// Reads an index from a file of `file_len` bytes.
 fn read(mut input: impl Read, file_len: u64) -> Result<Hnsw, Error> {
     if read_array(&mut input)? != MAGIC {
-        return Err(malformed("is not a VectorForge index"));
+        return Err(malformed("is not a Hopscotch index"));
     }
     let version = read_u32(&mut input)?;
     if version != VERSION {

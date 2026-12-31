@@ -9,8 +9,8 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
+use hopscotch::{Hnsw, Index};
 use serde::{Deserialize, Serialize};
-use vectorforge::{Hnsw, Index};
 
 use crate::embed::{Embed, MiniLm};
 use crate::sentences::{self, Sentence};
@@ -26,8 +26,8 @@ const MAX_QUERY_CHARS: usize = 200;
 pub struct Files {
     #[arg(long, default_value = "demo/sentences.tsv")]
     sentences: PathBuf,
-    /// Index saved by `vf-demo build`.
-    #[arg(long, default_value = "data/demo.vfx")]
+    /// Index saved by `hopscotch-demo build`.
+    #[arg(long, default_value = "data/demo.hop")]
     index: PathBuf,
     /// Where the embedding model is kept.
     #[arg(long, default_value = "data/model")]

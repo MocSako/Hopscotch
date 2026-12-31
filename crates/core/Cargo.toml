@@ -1,5 +1,5 @@
 [package]
-name = "vectorforge"
+name = "hopscotch"
 description = "Nearest neighbor search with an HNSW index built from scratch"
 version.workspace = true
 edition.workspace = true

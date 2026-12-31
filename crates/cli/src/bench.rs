@@ -4,16 +4,16 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, ensure};
+use hopscotch::vecs::{open_fvecs, open_ivecs};
+use hopscotch::{BruteForce, Error, Hnsw, Index};
 use serde::Serialize;
-use vectorforge::vecs::{open_fvecs, open_ivecs};
-use vectorforge::{BruteForce, Error, Hnsw, Index};
 
 /// Measure recall and speed at several values of ef, on one thread.
 ///
 /// Writes `sweep.csv`, and the time of exact search to `brute_force.json`.
 #[derive(clap::Args)]
 pub struct Args {
-    /// Index saved by `vf build`.
+    /// Index saved by `hopscotch build`.
     #[arg(long)]
     index: PathBuf,
     /// The vectors the index was built from.

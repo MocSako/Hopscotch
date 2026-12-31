@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::Context;
-use vectorforge::{Hnsw, Index, Metric, Params};
+use hopscotch::{Hnsw, Index, Metric, Params};
 
 use crate::embed::{DIM, Embed, MiniLm};
 use crate::sentences::{self, Sentence};
@@ -17,7 +17,7 @@ pub struct Args {
     #[arg(long, default_value = "demo/sentences.tsv")]
     sentences: PathBuf,
     /// Where to save the index.
-    #[arg(long, default_value = "data/demo.vfx")]
+    #[arg(long, default_value = "data/demo.hop")]
     out: PathBuf,
     /// Where the embedding model is kept.
     #[arg(long, default_value = "data/model")]

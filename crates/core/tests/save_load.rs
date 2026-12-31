@@ -4,14 +4,14 @@ use std::path::PathBuf;
 use std::{fs, process};
 
 use common::{build, recall, uniform_vectors};
-use vectorforge::{Error, Hnsw, Index, Metric, Params};
+use hopscotch::{Error, Hnsw, Index, Metric, Params};
 
 /// A file in the system's temporary directory, removed when dropped.
 struct TempFile(PathBuf);
 
 impl TempFile {
     fn new(name: &str) -> Self {
-        let name = format!("vectorforge-{}-{name}.vfx", process::id());
+        let name = format!("hopscotch-{}-{name}.hop", process::id());
         TempFile(std::env::temp_dir().join(name))
     }
 }
@@ -119,7 +119,7 @@ fn rejects_unknown_headers() {
         move |bytes: &mut Vec<u8>| bytes[at..at + 4].copy_from_slice(&value.to_le_bytes())
     };
     let magic = error_after("magic", |bytes| bytes[0] = b'X');
-    assert_eq!(magic, "malformed file: index is not a VectorForge index");
+    assert_eq!(magic, "malformed file: index is not a Hopscotch index");
     let version = error_after("version", put(4, 2));
     assert_eq!(version, "malformed file: version 2 is not supported");
     let metric = error_after("metric", put(8, 7));

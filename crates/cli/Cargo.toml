@@ -1,14 +1,16 @@
 [package]
-name = "vectorforge-cli"
-description = "Builds, searches and benchmarks VectorForge indexes"
+name = "hopscotch-cli"
+description = "Builds, searches and benchmarks Hopscotch indexes"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "vf"
+name = "hopscotch"
 path = "src/main.rs"
+# The library has the same name, and only its docs are worth keeping.
+doc = false
 
 [dependencies]
 anyhow = "1"
@@ -16,4 +18,4 @@ clap = { version = "4", features = ["derive"] }
 csv = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-vectorforge = { path = "../core" }
+hopscotch = { path = "../core" }

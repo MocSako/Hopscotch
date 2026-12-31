@@ -66,9 +66,9 @@ struct Comparison {
     ef: usize,
     recall: f64,
     qps: f64,
-    /// VectorForge's recall minus hnswlib's.
+    /// Hopscotch's recall minus hnswlib's.
     recall_gap: f64,
-    /// VectorForge's queries per second over hnswlib's.
+    /// Hopscotch's queries per second over hnswlib's.
     qps_ratio: f64,
 }
 
@@ -89,7 +89,7 @@ pub fn run(args: &Args) -> anyhow::Result<()> {
 
     let svg = chart::draw(&[
         Series {
-            name: "VectorForge",
+            name: "Hopscotch",
             points: sweep.iter().map(|row| (row.recall, row.qps)).collect(),
         },
         Series {

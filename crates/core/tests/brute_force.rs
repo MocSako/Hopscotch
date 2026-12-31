@@ -1,5 +1,5 @@
+use hopscotch::{BruteForce, Index, Metric};
 use proptest::prelude::*;
-use vectorforge::{BruteForce, Index, Metric};
 
 /// Up to 60 vectors and one query, all with the same dimension.
 ///
