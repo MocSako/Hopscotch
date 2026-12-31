@@ -96,10 +96,6 @@ impl Hnsw {
         Ok(id)
     }
 
-    pub fn params(&self) -> Params {
-        self.params
-    }
-
     /// Bytes of memory that hold the vectors.
     pub fn vector_bytes(&self) -> usize {
         size_of_val(self.vectors.as_slice())
