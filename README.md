@@ -9,6 +9,8 @@ On 1,000,000 SIFT vectors it finds 97.9% of the true 10 nearest neighbors in
 
 ## Demo
 
+**Try it: <https://mocsako.github.io/Hopscotch/>**
+
 The demo searches 100,000 sentences from [Tatoeba](https://tatoeba.org) by
 meaning. Its best result for "music that makes me cry" shares no words with the
 search:
