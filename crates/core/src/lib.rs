@@ -3,7 +3,7 @@
 //! [`BruteForce`] compares a query with every vector, so it is exact and slow.
 //! [`Hnsw`] walks a layered graph, so it is approximate and fast. Both
 //! implement [`Index`], and brute force is the reference that HNSW is tested
-//! against.
+//! against. [`Compact`] is a small copy of an HNSW index for downloading.
 //!
 //! ```
 //! use hopscotch::{Hnsw, Index, Params};
@@ -28,5 +28,5 @@ pub mod vecs;
 pub use brute_force::BruteForce;
 pub use distance::{Metric, l2_squared};
 pub use error::Error;
-pub use hnsw::{Hnsw, Params};
+pub use hnsw::{Compact, Hnsw, Params};
 pub use index::Index;
