@@ -98,41 +98,46 @@
       (<a href="https://creativecommons.org/licenses/by/2.0/fr/deed.en">CC BY 2.0 FR</a>). Each one links to its page and author.</p>
   </footer>
 </main>
-<script>
+<script type="module">
+  // The server and the browser version each have their own search.js.
+  import { search, start } from "./search.js";
+
   const input = document.querySelector("#q");
   const status = document.querySelector("#status");
   const hits = document.querySelector("#hits");
   let latest = 0;
+  let waiting = true;
+  let progress = "";
 
-  async function search(query) {
+  start(text => {
+    progress = text;
+    if (waiting) status.textContent = text;
+  });
+
+  async function run(query) {
     const request = ++latest;
-    status.textContent = "Searching…";
-    // The host stops the server when nobody is using it.
-    const slow = setTimeout(() => {
-      if (request === latest) status.textContent = "Waking the server up. The first search takes a few seconds…";
-    }, 1500);
+    waiting = true;
+    status.textContent = progress || "Searching…";
     try {
-      const response = await fetch("/api/search?" + new URLSearchParams({ q: query }));
-      const body = await response.json();
-      if (request !== latest) return;
-      if (response.ok) show(body);
-      else showMessage(body.error);
-    } catch {
-      if (request === latest) showMessage("The server can't be reached. Please try again.");
-    } finally {
-      clearTimeout(slow);
+      const results = await search(query);
+      if (request === latest) show(results);
+    } catch (error) {
+      if (request === latest) showMessage(error.message);
     }
   }
 
   function showMessage(message) {
+    waiting = false;
     status.textContent = message;
     hits.replaceChildren();
   }
 
-  function show(body) {
-    status.textContent =
-      `Searched 100,000 sentences in ${body.search_ms.toFixed(2)} ms, after ${body.embed_ms.toFixed(0)} ms to read your query`;
-    hits.replaceChildren(...body.hits.map(hit => {
+  function show(results) {
+    waiting = false;
+    status.textContent = results.saved
+      ? "Saved results, shown while the search engine loads."
+      : `Searched 100,000 sentences in ${results.search_ms.toFixed(1)} ms, after ${results.embed_ms.toFixed(0)} ms to read your query`;
+    hits.replaceChildren(...results.hits.map(hit => {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = "https://tatoeba.org/en/sentences/show/" + hit.tatoeba_id;
@@ -154,10 +159,11 @@
     const query = new URLSearchParams(location.search).get("q") ?? "";
     input.value = query;
     if (query.trim()) {
-      search(query);
+      run(query.trim());
     } else {
       latest++;
-      showMessage("");
+      showMessage(progress);
+      waiting = true;
     }
   }
 
