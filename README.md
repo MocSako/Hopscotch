@@ -15,9 +15,11 @@ search:
 
 ![The demo's search page, with results for "music that makes me cry"](demo/search-page.png)
 
-One Rust program serves the page, turns each search into a vector with
+It needs no server. The same Rust code, compiled to WebAssembly, runs
 [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-and looks it up in a cosine index. To run it on <http://localhost:8080>:
+and the HNSW index inside the browser, from a 44 MB download. There is also a
+server version, which keeps full-size vectors. To run it on
+<http://localhost:8080>:
 
 ```sh
 cargo run --release -p hopscotch-demo -- build   # about 5 minutes on 4 cores
@@ -30,8 +32,8 @@ and most avoid the words of their answer. The misses come from the language
 model: a near-exhaustive search scores the same. Each one is in
 [`results/demo_eval.json`](results/demo_eval.json).
 
-[`demo/README.md`](demo/README.md) covers the data, the test and how to put the
-demo online.
+[`demo/README.md`](demo/README.md) covers the data, the test and how to build and
+publish the browser version.
 
 ## Results
 

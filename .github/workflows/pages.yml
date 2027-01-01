@@ -1,0 +1,31 @@
+name: Publish demo
+
+# Run by hand, because building the index takes a while and the demo rarely
+# changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup target add wasm32-unknown-unknown
+      - run: demo/pack.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: data/site
+      - uses: actions/deploy-pages@v5
+        id: deploy
