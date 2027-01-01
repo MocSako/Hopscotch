@@ -1,0 +1,19 @@
+[package]
+name = "hopscotch-browser"
+description = "Reads a search and finds similar sentences without a server"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.88"
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hopscotch = { path = "../core" }
+unicode-normalization = "0.1"
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+
+# Only the program that prepares the model needs to read the original.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+safetensors = "0.8"

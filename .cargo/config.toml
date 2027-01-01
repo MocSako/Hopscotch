@@ -1,0 +1,4 @@
+# Every browser since 2023 has these instructions. Without them, reading a search
+# takes three times as long.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]
